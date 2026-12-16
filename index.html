@@ -336,6 +336,36 @@
   .tg-speed b{color:var(--gold)}
   .tg-timer-num.fast{color:var(--gold)}
   .tg-timer-bar.fast i{background:linear-gradient(90deg,var(--pink),var(--bad))}
+
+  /* ---------- Tag Game character icons ---------- */
+  .tg-icon-picker{border:3px solid var(--cyan);background:rgba(46,230,255,.06);padding:14px;margin-top:14px}
+  .tg-icon-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .tg-icon-head img{width:68px;height:68px;object-fit:cover;object-position:center 15%;border:3px solid var(--gold);background:#0a1a30;flex:none}
+  .tg-icon-head .lbl{display:block;font-family:"Press Start 2P",monospace;font-size:9.5px;line-height:1.7;color:var(--faint);text-transform:uppercase}
+  .tg-icon-head b{display:block;font-size:26px;line-height:1.15;color:#fff}
+  .tg-icon-head p{margin:2px 0 0;color:var(--muted);font-size:17.5px;line-height:1.3}
+  .tg-icon-head .spacer{flex:1}
+  .tg-icon-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .tg-icon-tools input{flex:1 1 220px;font-size:20px;padding:9px 12px;border:3px solid var(--line);background:#02122b;color:var(--ink);min-height:48px}
+  .tg-icon-tools input:focus{outline:none;border-color:var(--cyan)}
+  .tg-icon-count{font-family:"Press Start 2P",monospace;font-size:9.5px;line-height:1.7;color:var(--gold)}
+  .tg-icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;margin-top:10px;max-height:336px;overflow-y:auto;padding:10px;border:3px solid var(--line);background:rgba(2,10,28,.55)}
+  .tg-icon-tile{appearance:none;cursor:pointer;padding:0;border:3px solid #0d4470;background:rgba(2,18,43,.72);color:var(--muted);text-align:center;min-height:44px}
+  .tg-icon-tile img{width:100%;height:66px;object-fit:cover;object-position:center 15%;display:block;background:#0a1a30}
+  .tg-icon-tile span{display:block;padding:4px 3px 5px;font-size:15px;line-height:1.12}
+  .tg-icon-tile:hover{border-color:var(--cyan)}
+  .tg-icon-tile:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .tg-icon-tile.selected{border-color:var(--gold);box-shadow:0 0 0 2px #02122b,4px 4px 0 rgba(0,0,0,.35);color:var(--gold)}
+  .tg-icon-tile.selected span{font-weight:700}
+  .tg-icon-empty{color:var(--muted);font-size:18.5px;margin:4px}
+  @media (max-width:640px){ .tg-icon-grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));max-height:300px} .tg-icon-tile img{height:58px} }
+  .tg-avatar{width:42px;height:42px;object-fit:cover;object-position:center 15%;border:2px solid var(--line);background:#0a1a30;flex:none;vertical-align:middle}
+  .tg-avatar.small{width:26px;height:26px;margin-right:6px}
+  .tg-avatar.turn-av{width:52px;height:52px;border-color:var(--gold);margin-right:10px}
+  .tg-avatar.big{width:76px;height:76px;border:3px solid var(--gold);display:block;margin:0 auto 8px}
+  .tg-player .tg-char{color:var(--muted);font-size:16.5px}
+  .tg-winner small{display:block;font-family:"VT323",monospace;font-size:19px;text-transform:none;letter-spacing:0;color:var(--muted);margin-top:2px}
+  .tg-chip .tg-avatar{width:22px;height:22px;margin-right:5px}
 </style>
 </head>
 <body>
@@ -425,7 +455,7 @@
       <div class="mode-card tag">
         <div class="mode-kicker">&#9873; Tag Game &middot; Online Multiplayer</div>
         <h4>Last egoist standing wins</h4>
-        <p>Host a room, share the <b>room code</b>, and up to <b>8 players</b> join from their own phones &mdash; no account. One prompt for everyone, take turns naming a valid answer that <b>hasn&rsquo;t been used yet</b>. Everyone starts with <b>3 hearts</b> &mdash; run out of time, repeat an answer, or give up and you lose one. <b>Every answer knocks 1s off the timer</b>, rarer answers bank extra time, and only a top-rarity <b>Egoist</b> answer gives a heart back. Last player with hearts left wins.</p>
+        <p>Pick your <b>character icon</b>, host a room, share the <b>room code</b>, and up to <b>8 players</b> join from their own phones &mdash; no account. One prompt for everyone, take turns naming a valid answer that <b>hasn&rsquo;t been used yet</b>. Everyone starts with <b>3 hearts</b> &mdash; run out of time, repeat an answer, or give up and you lose one. <b>Every answer knocks 1s off the timer</b>, rarer answers bank extra time, and only a top-rarity <b>Egoist</b> answer gives a heart back. Last player with hearts left wins.</p>
         <button class="btn btn-primary btn-big" id="btnTagGame" type="button">Play Tag Game</button>
       </div>
     </div>
@@ -593,7 +623,7 @@
   <!-- ============ TAG GAME ============ -->
   <section id="scrTag" class="panel hidden">
     <h3 class="sec">&#9873; Tag Game &mdash; online multiplayer</h3>
-    <p class="hintline" style="margin-top:0">One prompt from the Blue Lock boards for everyone. Players take turns typing a valid answer that <b style="color:#fff">has not been used yet</b> this round. Everyone starts with <b style="color:#fff">3 hearts</b>. Run out of time, repeat an answer, or tap &ldquo;I can&rsquo;t answer&rdquo; and you <b style="color:#fff">lose 1 heart</b> and the turn passes on &mdash; you&rsquo;re only eliminated when you lose your last heart. <b style="color:#fff">Every successful answer knocks 1s off the next turn&rsquo;s timer</b> (minimum 6s base), on top of it getting faster as players drop out and every new round. Rarer answers <b style="color:#fff">bank extra time</b> for your next turn, and <b style="color:#fff">only the top-rarity Egoist answer gives a heart back</b> (up to 3 max) &mdash; World Class and below never restore hearts. Last player with hearts remaining wins the round.</p>
+    <p class="hintline" style="margin-top:0">One prompt from the Blue Lock boards for everyone. Players take turns typing a valid answer that <b style="color:#fff">has not been used yet</b> this round. Everyone starts with <b style="color:#fff">3 hearts</b>. Run out of time, repeat an answer, or tap &ldquo;I can&rsquo;t answer&rdquo; and you <b style="color:#fff">lose 1 heart</b> and the turn passes on &mdash; you&rsquo;re only eliminated when you lose your last heart. <b style="color:#fff">Every successful answer knocks 1s off the next turn&rsquo;s timer</b> (minimum 6s base), on top of it getting faster as players drop out and every new round. Rarer answers <b style="color:#fff">bank extra time</b> for your next turn, and <b style="color:#fff">only the top-rarity Egoist answer gives a heart back</b> (up to 3 max) &mdash; World Class and below never restore hearts. Last player with hearts remaining wins the round. <b style="color:#fff">Pick your character icon below</b> before you create or join &mdash; it shows next to your name and hearts for everyone in the room.</p>
     <div class="tg-bonus" aria-label="Extra time banked by rarity">
       <span><b>&#9829;&#9829;&#9829;</b> 3 hearts &mdash; a miss costs 1</span><span><b>Timer</b> &minus;1s per answer</span><span><b>Tap-In</b> +0s</span><span><b>Squad Player</b> +1s</span><span><b>Star Striker</b> +2s</span><span><b>Newgen XI</b> +3s</span><span><b>World Class</b> +4s</span><span><b>Egoist</b> +6s &amp; +1 &#9829;</span>
     </div>
@@ -604,6 +634,24 @@
       <label class="tg-field" for="tgName"><span>Your display name</span>
         <input id="tgName" type="text" maxlength="16" placeholder="e.g. Jordan" autocomplete="off" autocapitalize="words" />
       </label>
+      <div class="tg-icon-picker" id="tgIconPicker">
+        <div class="tg-icon-head">
+          <img id="tgIconPreview" src="data:image/webp;base64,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" alt="Your chosen character icon: Yoichi Isagi" />
+          <div>
+            <span class="lbl">Your character icon</span>
+            <b id="tgIconName">Yoichi Isagi</b>
+            <p>Tap a character to play as them &mdash; everyone in the room sees it next to your name and hearts.</p>
+          </div>
+          <span class="spacer"></span>
+          <button class="btn" id="tgIconRandom" type="button">Surprise me</button>
+        </div>
+        <div class="tg-icon-tools">
+          <label class="sr" for="tgIconSearch">Search character icons</label>
+          <input id="tgIconSearch" type="search" placeholder="Search 219 character icons&hellip;" autocomplete="off" />
+          <span class="tg-icon-count" id="tgIconCount" aria-live="polite"></span>
+        </div>
+        <div class="tg-icon-grid" id="tgIconGrid" role="group" aria-label="Pick your Blue Lock character icon"></div>
+      </div>
       <div class="tg-home-grid">
         <div class="tg-box">
           <h4>Create a room</h4>
@@ -2890,8 +2938,10 @@ var TG_BONUS = {plankton:0, clever:1, rare:2, schooler:3, deep:4, egoist:6};
 var TG_HEARTS = 3;       /* everyone starts a round with 3 hearts; a miss costs 1 */
 var TG_MIN_SECONDS = 6;  /* floor for the base turn timer, before banked time */
 var TG_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+var TG_DEFAULT_ICON = "Yoichi Isagi"; /* used if a player skips the picker (or an older client joins) */
+var TG_NAME_KEY = "blom_tag_name_v1", TG_ICON_KEY = "blom_tag_icon_v1";
 var tg = {
-  role:null, peer:null, code:"", myId:null, myName:"",
+  role:null, peer:null, code:"", myId:null, myName:"", myIcon:TG_DEFAULT_ICON,
   conns:{}, hostConn:null, state:null, promptObj:null,
   deadline:0, allowance:0, baseSeconds:0, lastEventKey:"", hostTick:null, renderTick:null,
   peerWaiters:null, joinTimer:null, pending:false, leaving:false,
@@ -2906,6 +2956,72 @@ function tgStatus(msg, cls){
 function tgCleanName(raw){
   var n = String(raw || "").replace(/\s+/g, " ").trim().slice(0, 16);
   return n;
+}
+/* Character icons: only the character NAME travels over PeerJS (in the
+   join message and the host's player list) \u2014 every browser already has
+   the 219 gallery portraits, so no image data is ever sent. */
+function tgIconEntry(name){
+  for(var i = 0; i < CHAR_GALLERY.length; i++){
+    if(CHAR_GALLERY[i][0] === name && CHAR_GALLERY[i][1]) return CHAR_GALLERY[i];
+  }
+  return null;
+}
+function tgValidIcon(name){ return tgIconEntry(name) ? name : TG_DEFAULT_ICON; }
+function tgIconSrc(name){
+  var e = tgIconEntry(tgValidIcon(name));
+  return e ? e[1] : "data:image/webp;base64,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";
+}
+function tgAvatarHTML(player, cls){
+  var icon = tgValidIcon(player && player.icon);
+  return "<img class='tg-avatar" + (cls ? " " + cls : "") + "' src='" + tgIconSrc(icon) + "' alt='' title='" + esc(icon) + "' loading='lazy' />";
+}
+/* Log lines and hit banners are plain text; the player they are about is
+   the first player name mentioned, so their icon can ride along. */
+function tgAvatarForText(text, cls){
+  if(!tg.state || !text) return "";
+  var best = null, bestAt = Infinity;
+  tg.state.players.forEach(function(p){
+    var at = text.indexOf(p.name);
+    if(at !== -1 && at < bestAt){ bestAt = at; best = p; }
+  });
+  return best ? tgAvatarHTML(best, cls) : "";
+}
+function tgRememberIdentity(){
+  storeSet(TG_NAME_KEY, tgCleanName(($("tgName") || {}).value || tg.myName));
+  storeSet(TG_ICON_KEY, tgValidIcon(tg.myIcon));
+}
+function tgSelectIcon(name){
+  tg.myIcon = tgValidIcon(name);
+  var preview = $("tgIconPreview"), label = $("tgIconName");
+  if(preview){ preview.src = tgIconSrc(tg.myIcon); preview.alt = "Your chosen character icon: " + tg.myIcon; }
+  if(label) label.textContent = tg.myIcon;
+  var grid = $("tgIconGrid");
+  if(grid){
+    var tiles = grid.querySelectorAll(".tg-icon-tile");
+    for(var i = 0; i < tiles.length; i++){
+      var on = tiles[i].getAttribute("data-icon") === tg.myIcon;
+      tiles[i].classList.toggle("selected", on);
+      tiles[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  storeSet(TG_ICON_KEY, tg.myIcon);
+}
+function tgRenderIconPicker(){
+  var grid = $("tgIconGrid"); if(!grid) return;
+  var q = (($("tgIconSearch") || {}).value || "").trim().toLowerCase();
+  var tokens = q ? q.split(/\s+/) : [];
+  var choices = CHAR_GALLERY.filter(function(g){ return !!g[1]; });
+  var shown = 0;
+  var out = choices.map(function(g){
+    var hay = g[0].toLowerCase();
+    for(var i = 0; i < tokens.length; i++) if(hay.indexOf(tokens[i]) === -1) return "";
+    shown++;
+    var on = g[0] === tg.myIcon;
+    return "<button type='button' class='tg-icon-tile" + (on ? " selected" : "") + "' data-icon='" + esc(g[0]) + "' aria-pressed='" + (on ? "true" : "false") + "' aria-label='Play as " + esc(g[0]) + "' title='" + esc(g[0]) + "'><img src='" + g[1] + "' alt='' loading='lazy' decoding='async' /><span>" + esc(g[0]) + "</span></button>";
+  }).join("");
+  grid.innerHTML = out || "<p class='tg-icon-empty'>No character icon matches that search.</p>";
+  var count = $("tgIconCount");
+  if(count) count.textContent = shown + " / " + choices.length + " ICONS";
 }
 function tgGenCode(){
   var c = "";
@@ -3156,8 +3272,9 @@ function tgHostHandle(peerId, conn, msg){
       name = (base + " (" + n + ")").slice(0, 16); n++;
     }
     var waiting = tg.state.phase !== "lobby";
-    tg.state.players.push({id:peerId, name:name, host:false, alive:!waiting, waiting:waiting, connected:true, wins:0, bank:0, hearts:TG_HEARTS});
-    tgLogMsg("\uD83D\uDC4B " + name + " joined the room" + (waiting ? " \u2014 they'll play from the next round" : "") + ".");
+    var icon = tgValidIcon(msg.icon);
+    tg.state.players.push({id:peerId, name:name, icon:icon, host:false, alive:!waiting, waiting:waiting, connected:true, wins:0, bank:0, hearts:TG_HEARTS});
+    tgLogMsg("\uD83D\uDC4B " + name + " joined the room as " + icon + (waiting ? " \u2014 they'll play from the next round" : "") + ".");
     tgBroadcast();
     return;
   }
@@ -3207,6 +3324,7 @@ function tgCreateRoom(){
   var name = tgCleanName($("tgName").value);
   if(!name){ tgStatus("Type your display name first, then create the room.", "bad"); $("tgName").focus(); return; }
   tg.myName = name;
+  tgRememberIdentity();
   tgLoadPeer(function(ok){
     if(!ok) return;
     tg.hostAttempts = 0;
@@ -3222,9 +3340,9 @@ function tgTryHost(){
   peer.on("open", function(){
     tg.role = "host"; tg.code = code; tg.myId = "host"; tg.conns = {};
     tg.state = {
-      phase:"lobby", round:1, players:[{id:"host", name:tg.myName, host:true, alive:true, waiting:false, connected:true, wins:0, bank:0, hearts:TG_HEARTS}],
+      phase:"lobby", round:1, players:[{id:"host", name:tg.myName, icon:tgValidIcon(tg.myIcon), host:true, alive:true, waiting:false, connected:true, wins:0, bank:0, hearts:TG_HEARTS}],
       order:[], turnPos:0, turnId:null, turnSeq:0, lastEvent:null, prompt:null, used:[], winnerId:null, roundPlayers:0,
-      log:["\uD83C\uDFDF\uFE0F " + tg.myName + " created the room. Share code " + code + " \u2014 up to " + TG_MAX_PLAYERS + " players."]
+      log:["\uD83C\uDFDF\uFE0F " + tg.myName + " created the room as " + tgValidIcon(tg.myIcon) + ". Share code " + code + " \u2014 up to " + TG_MAX_PLAYERS + " players."]
     };
     tgStartHostTick();
     tgStatus("Room open! Share code " + code + " with your friends, then start when everyone's in. Stay in this room \u2014 if you leave, it ends for everyone.", "ok");
@@ -3253,6 +3371,7 @@ function tgJoinRoom(){
   var code = String($("tgCode").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if(code.length !== 5){ tgStatus("Enter the 5-character room code your host shared.", "bad"); $("tgCode").focus(); return; }
   tg.myName = name; tg.code = code;
+  tgRememberIdentity();
   tgLoadPeer(function(ok){
     if(!ok) return;
     tgStatus("Joining Tag Game room " + code + "\u2026");
@@ -3263,7 +3382,7 @@ function tgJoinRoom(){
       var conn = peer.connect(TG_PREFIX + code, {reliable:true, serialization:"json"});
       tg.hostConn = conn;
       conn.on("open", function(){
-        try{ conn.send({t:"join", name:tg.myName}); }catch(e){}
+        try{ conn.send({t:"join", name:tg.myName, icon:tgValidIcon(tg.myIcon)}); }catch(e){}
       });
       conn.on("data", function(msg){ tgGuestHandle(msg); });
       conn.on("close", function(){ tgGuestRoomEnded(); });
@@ -3408,17 +3527,17 @@ function tgRender(){
     var turnEl = $("tgTurn");
     turnEl.classList.toggle("mine", tgMyTurn());
     if(tgMyTurn()){
-      turnEl.innerHTML = "Your turn, " + esc(me ? me.name : "") + "! " + tgHeartsText(me) + "<small>Name a valid answer that hasn't been used yet. A miss costs a heart \u2014 only an Egoist answer gives one back. Rarer = more time banked.</small>";
+      turnEl.innerHTML = tgAvatarHTML(me, "turn-av") + "Your turn, " + esc(me ? me.name : "") + "! " + tgHeartsText(me) + "<small>Name a valid answer that hasn't been used yet. A miss costs a heart \u2014 only an Egoist answer gives one back. Rarer = more time banked.</small>";
     } else if(me && !me.alive && !me.waiting){
-      turnEl.innerHTML = "You're out \u2014 spectating<small>" + esc(cur ? cur.name : "") + " " + tgHeartsText(cur) + " is on the clock.</small>";
+      turnEl.innerHTML = tgAvatarHTML(cur, "turn-av") + "You're out \u2014 spectating<small>" + esc(cur ? cur.name : "") + " " + tgHeartsText(cur) + " is on the clock.</small>";
     } else if(me && me.waiting){
-      turnEl.innerHTML = "You join next round<small>" + esc(cur ? cur.name : "") + " " + tgHeartsText(cur) + " is on the clock.</small>";
+      turnEl.innerHTML = tgAvatarHTML(cur, "turn-av") + "You join next round<small>" + esc(cur ? cur.name : "") + " " + tgHeartsText(cur) + " is on the clock.</small>";
     } else {
-      turnEl.innerHTML = esc(cur ? cur.name : "") + " " + tgHeartsText(cur) + " is on the clock\u2026<small>Think of your answer now \u2014 just don't repeat a used one. You have " + tgHeartsText(me) + ".</small>";
+      turnEl.innerHTML = tgAvatarHTML(cur, "turn-av") + esc(cur ? cur.name : "") + " " + tgHeartsText(cur) + " is on the clock\u2026<small>Think of your answer now \u2014 just don't repeat a used one. You have " + tgHeartsText(me) + ".</small>";
     }
     var hitEl = $("tgHit");
     if(s.lastEvent && s.lastEvent.text){
-      hitEl.textContent = s.lastEvent.text;
+      hitEl.innerHTML = tgAvatarForText(s.lastEvent.text, "small") + esc(s.lastEvent.text);
       hitEl.className = "tg-hit " + (s.lastEvent.kind || "hit");
       var eventKey = (s.turnSeq || 0) + "|" + s.lastEvent.text;
       if(eventKey !== tg.lastEventKey){
@@ -3452,7 +3571,9 @@ function tgRender(){
 
   if(s.phase === "roundEnd"){
     var winner = s.winnerId ? tgPlayer(s.winnerId) : null;
-    $("tgWinner").textContent = winner ? ("\uD83C\uDFC6 " + winner.name + " wins Round " + s.round + "! " + tgHeartsText(winner)) : "Round " + s.round + " over \u2014 no winner";
+    $("tgWinner").innerHTML = winner
+      ? tgAvatarHTML(winner, "big") + "\uD83C\uDFC6 " + esc(winner.name) + " wins Round " + s.round + "! " + tgHeartsText(winner) + "<small>playing as " + esc(tgValidIcon(winner.icon)) + "</small>"
+      : "Round " + s.round + " over \u2014 no winner";
     var hostBtns = tg.role === "host";
     $("tgNext").classList.toggle("hidden", !hostBtns);
     $("tgRematch").classList.toggle("hidden", !hostBtns);
@@ -3471,17 +3592,18 @@ function tgRender(){
     var cls = "tg-player" + (s.phase === "playing" && s.turnId === p.id ? " turn" : "") + ((!p.alive && s.phase !== "lobby") || !p.connected ? " out" : "");
     var tags = (p.host ? "<span class='tag host'>HOST</span>" : "") + (p.id === tg.myId ? "<span class='tag'>YOU</span>" : "");
     var wins = showStandings ? " \u00B7 \uD83C\uDFC6 " + (Number(p.wins) || 0) : "";
-    return "<li class='" + cls + "'><span class='nm'>" + esc(p.name) + "</span>" + tgHeartsHTML(p) + tags + "<span class='st'>" + tgPlayerStatus(p) + (s.phase === "roundEnd" ? "" : wins) + "</span></li>";
+    return "<li class='" + cls + "'>" + tgAvatarHTML(p) + "<span class='nm'>" + esc(p.name) + "</span><span class='tg-char'>" + esc(tgValidIcon(p.icon)) + "</span>" + tgHeartsHTML(p) + tags + "<span class='st'>" + tgPlayerStatus(p) + (s.phase === "roundEnd" ? "" : wins) + "</span></li>";
   }).join("");
 
   $("tgUsed").innerHTML = s.used.length
     ? s.used.map(function(u){
         var tier = TIERS[u.tier] || TIERS.plankton, uBonus = Number(u.bonus) || 0;
-        return "<span class='tg-chip'><b>" + esc(u.name) + "</b> \u00B7 <span style='color:" + tier.color + "'>" + tier.name + "</span> \u00B7 " + esc(u.by) + (uBonus ? " \u00B7 +" + uBonus + "s" : "") + (u.healed ? " \u00B7 +1 \u2665" : "") + "</span>";
+        var byPlayer = u.byId ? tgPlayer(u.byId) : null;
+        return "<span class='tg-chip'><b>" + esc(u.name) + "</b> \u00B7 <span style='color:" + tier.color + "'>" + tier.name + "</span> \u00B7 " + (byPlayer ? tgAvatarHTML(byPlayer) : "") + esc(u.by) + (uBonus ? " \u00B7 +" + uBonus + "s" : "") + (u.healed ? " \u00B7 +1 \u2665" : "") + "</span>";
       }).join("")
     : "<span class='tg-chip'>No answers used yet this round.</span>";
 
-  $("tgLog").innerHTML = s.log.slice().reverse().map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("");
+  $("tgLog").innerHTML = s.log.slice().reverse().map(function(m){ return "<li>" + tgAvatarForText(m, "small") + esc(m) + "</li>"; }).join("");
 }
 function tgRenderTimer(){
   var num = $("tgTimerNum"), fill = $("tgTimerFill"), bar = $("tgTimerBar");
@@ -3578,11 +3700,28 @@ function tgBind(){
     showScreen("tag");
     window.scrollTo({top:0, behavior:"smooth"});
     var name = $("tgName");
-    if(name && !tg.state) setTimeout(function(){ name.focus(); }, 80);
+    if(name && !tg.state && !name.value) setTimeout(function(){ name.focus(); }, 80);
   });
   $("tgBack").addEventListener("click", function(){
     showScreen("start");
     window.scrollTo({top:0, behavior:"smooth"});
+  });
+  /* Remembered identity: last display name + character icon, restored
+     before the picker renders so both come back exactly as left. */
+  var savedName = tgCleanName(storeGet(TG_NAME_KEY));
+  if(savedName && !$("tgName").value) $("tgName").value = savedName;
+  tg.myIcon = tgValidIcon(storeGet(TG_ICON_KEY));
+  tgRenderIconPicker();
+  tgSelectIcon(tg.myIcon);
+  $("tgName").addEventListener("input", function(){ storeSet(TG_NAME_KEY, tgCleanName($("tgName").value)); });
+  $("tgIconSearch").addEventListener("input", tgRenderIconPicker);
+  $("tgIconGrid").addEventListener("click", function(e){
+    var tile = e.target && e.target.closest ? e.target.closest(".tg-icon-tile") : null;
+    if(tile) tgSelectIcon(tile.getAttribute("data-icon"));
+  });
+  $("tgIconRandom").addEventListener("click", function(){
+    var choices = CHAR_GALLERY.filter(function(g){ return !!g[1] && g[0] !== tg.myIcon; });
+    if(choices.length) tgSelectIcon(choices[Math.floor(Math.random() * choices.length)][0]);
   });
   $("tgCreate").addEventListener("click", tgCreateRoom);
   $("tgJoin").addEventListener("click", tgJoinRoom);
