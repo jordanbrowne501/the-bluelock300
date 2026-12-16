@@ -336,6 +336,15 @@
   .tg-speed b{color:var(--gold)}
   .tg-timer-num.fast{color:var(--gold)}
   .tg-timer-bar.fast i{background:linear-gradient(90deg,var(--pink),var(--bad))}
+  /* Screenshake when YOU lose a heart: a little nudge of the whole room,
+     bigger with a red pitch flash when it was your last heart. */
+  #tgRoom.tg-shake{animation:tgShake .38s ease-out}
+  #tgRoom.tg-shake-hard{animation:tgShakeHard .55s ease-out}
+  @keyframes tgShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,-1px)}80%{transform:translate(3px,1px)}}
+  @keyframes tgShakeHard{0%,100%{transform:translate(0,0)}15%{transform:translate(-9px,3px)}30%{transform:translate(9px,-3px)}45%{transform:translate(-7px,-2px)}60%{transform:translate(6px,2px)}75%{transform:translate(-4px,1px)}90%{transform:translate(2px,0)}}
+  .tg-pitch.tg-hurt-flash{animation:tgHurtFlash .55s ease-out}
+  @keyframes tgHurtFlash{0%{box-shadow:0 0 0 3px #02122b,8px 8px 0 rgba(0,0,0,.3),inset 0 0 0 999px rgba(255,45,75,.32)}100%{box-shadow:0 0 0 3px #02122b,8px 8px 0 rgba(0,0,0,.3),inset 0 0 0 999px rgba(255,45,75,0)}}
+  @media (prefers-reduced-motion:reduce){ #tgRoom.tg-shake,#tgRoom.tg-shake-hard,.tg-pitch.tg-hurt-flash{animation:none} }
 
 
   /* ---------- Tag Game circle: players around the prompt, ball passes ---------- */
@@ -3374,7 +3383,8 @@ function tgResetToHome(statusMsg, cls){
   var ballEl = $("tgBall"); if(ballEl) ballEl.classList.add("hidden");
   var home = $("tgHome"), room = $("tgRoom");
   if(home) home.classList.remove("hidden");
-  if(room) room.classList.add("hidden");
+  if(room){ room.classList.add("hidden"); room.classList.remove("tg-shake", "tg-shake-hard"); }
+  var pitchEl = $("tgPitch"); if(pitchEl) pitchEl.classList.remove("tg-hurt-flash");
   if(statusMsg) tgStatus(statusMsg, cls);
 }
 function tgDestroyPeer(){
@@ -3587,6 +3597,20 @@ function tgSeatMeta(p, s){
   if(s.phase === "roundEnd" && Number(p.wins) > 0) bits.push("\uD83C\uDFC6 " + p.wins);
   return bits.join(" \u00B7 ");
 }
+/* Little screenshake when your own player loses a heart; harder, with a
+   red pitch flash, when that was your last heart and you're out. Called
+   from the heart-change diff in tgRenderCircle, so it fires the same on
+   the host and on guests when the new state arrives. */
+function tgScreenshake(eliminated){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var room = $("tgRoom"); if(!room) return;
+  var pitch = $("tgPitch");
+  room.classList.remove("tg-shake", "tg-shake-hard");
+  if(pitch) pitch.classList.remove("tg-hurt-flash");
+  void room.offsetWidth; /* restart the animation if it is still running */
+  room.classList.add(eliminated ? "tg-shake-hard" : "tg-shake");
+  if(eliminated && pitch) pitch.classList.add("tg-hurt-flash");
+}
 function tgRenderCircle(s){
   var wrap = $("tgSeats"); if(!wrap) return;
   var players = tgCircleOrder(s);
@@ -3642,6 +3666,9 @@ function tgRenderCircle(s){
       void badge.offsetWidth;
       badge.classList.add("show");
       heartsEl.classList.remove("flash"); void heartsEl.offsetWidth; heartsEl.classList.add("flash");
+      /* Your own lost heart shakes your screen (hard + red flash if out);
+         other players losing hearts and Egoist heals never shake it. */
+      if(diff < 0 && p.id === tg.myId) tgScreenshake(hearts <= 0);
     }
     tg.prevHearts[p.id] = hearts;
   });
