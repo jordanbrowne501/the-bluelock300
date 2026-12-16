@@ -325,6 +325,17 @@
   .tg-bonus{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   .tg-bonus span{font-size:16.5px;border:2px solid var(--line);background:rgba(2,18,43,.65);padding:3px 9px;color:var(--muted)}
   .tg-bonus span b{color:var(--ink)}
+  .tg-hearts{color:var(--pink);letter-spacing:2px;font-size:18px;line-height:1;white-space:nowrap}
+  .tg-hearts .off{color:#33506e}
+  .tg-hit{font-family:"Press Start 2P",monospace;font-size:clamp(10px,2.6vw,13px);line-height:1.8;text-align:center;border:3px solid var(--bad);background:rgba(255,93,115,.14);color:#ffe3e9;padding:10px 14px;margin:14px 0 0}
+  .tg-hit.heal{border-color:var(--good);background:rgba(61,220,132,.13);color:#d9ffea}
+  .tg-hit.pulse{animation:tgHitPulse .45s ease-out}
+  @keyframes tgHitPulse{0%{transform:scale(1.035)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){ .tg-hit.pulse{animation:none} }
+  .tg-speed{text-align:center;color:var(--muted);font-size:18px;line-height:1.35;margin:6px 0 0}
+  .tg-speed b{color:var(--gold)}
+  .tg-timer-num.fast{color:var(--gold)}
+  .tg-timer-bar.fast i{background:linear-gradient(90deg,var(--pink),var(--bad))}
 </style>
 </head>
 <body>
@@ -414,7 +425,7 @@
       <div class="mode-card tag">
         <div class="mode-kicker">&#9873; Tag Game &middot; Online Multiplayer</div>
         <h4>Last egoist standing wins</h4>
-        <p>Host a room, share the <b>room code</b>, and up to <b>8 players</b> join from their own phones &mdash; no account. One prompt for everyone, take turns naming a valid answer that <b>hasn&rsquo;t been used yet</b>. The clock gets faster as players drop out, rarer answers bank extra time, and running out of time, repeating an answer, or giving up puts you <b>out</b>.</p>
+        <p>Host a room, share the <b>room code</b>, and up to <b>8 players</b> join from their own phones &mdash; no account. One prompt for everyone, take turns naming a valid answer that <b>hasn&rsquo;t been used yet</b>. Everyone starts with <b>3 hearts</b> &mdash; run out of time, repeat an answer, or give up and you lose one. <b>Every answer knocks 1s off the timer</b>, rarer answers bank extra time, and only a top-rarity <b>Egoist</b> answer gives a heart back. Last player with hearts left wins.</p>
         <button class="btn btn-primary btn-big" id="btnTagGame" type="button">Play Tag Game</button>
       </div>
     </div>
@@ -582,9 +593,9 @@
   <!-- ============ TAG GAME ============ -->
   <section id="scrTag" class="panel hidden">
     <h3 class="sec">&#9873; Tag Game &mdash; online multiplayer</h3>
-    <p class="hintline" style="margin-top:0">One prompt from the Blue Lock boards for everyone. Players take turns typing a valid answer that <b style="color:#fff">has not been used yet</b> this round. The timer counts down on the current player&rsquo;s turn and gets faster as players drop out and every new round. Rarer answers <b style="color:#fff">bank extra time</b> for your next turn. Run out of time, repeat an answer, or tap &ldquo;I can&rsquo;t answer&rdquo; and you&rsquo;re <b style="color:#fff">eliminated</b> &mdash; last player standing wins the round.</p>
+    <p class="hintline" style="margin-top:0">One prompt from the Blue Lock boards for everyone. Players take turns typing a valid answer that <b style="color:#fff">has not been used yet</b> this round. Everyone starts with <b style="color:#fff">3 hearts</b>. Run out of time, repeat an answer, or tap &ldquo;I can&rsquo;t answer&rdquo; and you <b style="color:#fff">lose 1 heart</b> and the turn passes on &mdash; you&rsquo;re only eliminated when you lose your last heart. <b style="color:#fff">Every successful answer knocks 1s off the next turn&rsquo;s timer</b> (minimum 6s base), on top of it getting faster as players drop out and every new round. Rarer answers <b style="color:#fff">bank extra time</b> for your next turn, and <b style="color:#fff">only the top-rarity Egoist answer gives a heart back</b> (up to 3 max) &mdash; World Class and below never restore hearts. Last player with hearts remaining wins the round.</p>
     <div class="tg-bonus" aria-label="Extra time banked by rarity">
-      <span><b>Tap-In</b> +0s</span><span><b>Squad Player</b> +1s</span><span><b>Star Striker</b> +2s</span><span><b>Newgen XI</b> +3s</span><span><b>World Class</b> +4s</span><span><b>Egoist</b> +6s</span>
+      <span><b>&#9829;&#9829;&#9829;</b> 3 hearts &mdash; a miss costs 1</span><span><b>Timer</b> &minus;1s per answer</span><span><b>Tap-In</b> +0s</span><span><b>Squad Player</b> +1s</span><span><b>Star Striker</b> +2s</span><span><b>Newgen XI</b> +3s</span><span><b>World Class</b> +4s</span><span><b>Egoist</b> +6s &amp; +1 &#9829;</span>
     </div>
     <p class="hintline">The host creates the room and must stay in it &mdash; the host&rsquo;s phone or browser runs the game. <b style="color:#fff">If the host leaves, the room ends for everyone.</b> Up to 8 players, no account needed.</p>
     <p class="tg-status" id="tgStatus" aria-live="polite"></p>
@@ -640,11 +651,13 @@
         </div>
         <h2 class="prompt-q" id="tgQ"></h2>
         <p class="prompt-sub" id="tgSub"></p>
+        <div class="tg-hit hidden" id="tgHit" aria-live="polite"></div>
         <div class="tg-turn" id="tgTurn" aria-live="polite"></div>
         <div class="tg-timer" aria-label="Time left on this turn">
           <div class="tg-timer-num" id="tgTimerNum">20</div>
           <div class="tg-timer-bar" id="tgTimerBar"><i id="tgTimerFill"></i></div>
         </div>
+        <p class="tg-speed" id="tgSpeed" aria-live="polite"></p>
         <form class="answer-row" id="tgForm" autocomplete="off" style="margin-top:10px">
           <label class="sr" for="tgInput">Your Tag Game answer</label>
           <input id="tgInput" type="text" placeholder="Type your answer&hellip;" autocomplete="off" autocapitalize="words" enterkeyhint="go" />
@@ -2874,11 +2887,13 @@ function startDive(mode){
 var TG_PREFIX = "blom-tag-";
 var TG_MAX_PLAYERS = 8;
 var TG_BONUS = {plankton:0, clever:1, rare:2, schooler:3, deep:4, egoist:6};
+var TG_HEARTS = 3;       /* everyone starts a round with 3 hearts; a miss costs 1 */
+var TG_MIN_SECONDS = 6;  /* floor for the base turn timer, before banked time */
 var TG_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var tg = {
   role:null, peer:null, code:"", myId:null, myName:"",
   conns:{}, hostConn:null, state:null, promptObj:null,
-  deadline:0, allowance:0, hostTick:null, renderTick:null,
+  deadline:0, allowance:0, baseSeconds:0, lastEventKey:"", hostTick:null, renderTick:null,
   peerWaiters:null, joinTimer:null, pending:false, leaving:false,
   lastTurnKey:"", lastPromptId:null, giveUpArmedUntil:0, hostAttempts:0
 };
@@ -2923,6 +2938,13 @@ function tgPlayer(id){
 }
 function tgConnected(){ return tg.state ? tg.state.players.filter(function(p){ return p.connected; }) : []; }
 function tgAlive(){ return tg.state ? tg.state.players.filter(function(p){ return p.connected && p.alive; }) : []; }
+function tgHeartsOf(p){ var h = Number(p && p.hearts); if(!isFinite(h)) h = TG_HEARTS; return Math.max(0, Math.min(TG_HEARTS, Math.floor(h))); }
+function tgHeartsText(p){ var h = tgHeartsOf(p), out = ""; for(var i = 0; i < TG_HEARTS; i++) out += (i < h ? "\u2665" : "\u2661"); return out; }
+function tgHeartsHTML(p){
+  var h = tgHeartsOf(p), out = "<span class='tg-hearts' role='img' aria-label='" + h + " of " + TG_HEARTS + " hearts'>";
+  for(var i = 0; i < TG_HEARTS; i++) out += (i < h ? "\u2665" : "<span class='off'>\u2661</span>");
+  return out + "</span>";
+}
 function tgLogMsg(msg){
   if(!tg.state) return;
   tg.state.log.push(msg);
@@ -2932,6 +2954,7 @@ function tgSnapshot(){
   var s = JSON.parse(JSON.stringify(tg.state));
   s.msLeft = (s.phase === "playing") ? Math.max(0, tg.deadline - Date.now()) : 0;
   s.allowance = tg.allowance;
+  s.baseSeconds = tg.baseSeconds;
   return s;
 }
 function tgBroadcast(){
@@ -2949,9 +2972,15 @@ function tgSendTo(id, msg){
 }
 
 /* ---------- host referee ---------- */
+/* Base turn timer: 20s to open Round 1, then -2s per extra round, -2s per
+   player eliminated, and -1s for EVERY successful answer given this round,
+   so the more answers pile up the faster the clock gets. Banked rarity time
+   is added on top of this in tgBeginTurn. */
 function tgBaseSeconds(){
-  var eliminated = Math.max(0, (tg.state.roundPlayers || tgAlive().length) - tgAlive().length);
-  return Math.max(6, 20 - (tg.state.round - 1) * 2 - eliminated * 2);
+  var eliminated = Math.max(0, (Number(tg.state.roundPlayers) || tgAlive().length) - tgAlive().length);
+  var answers = Array.isArray(tg.state.used) ? tg.state.used.length : 0;
+  var round = Number(tg.state.round) || 1;
+  return Math.max(TG_MIN_SECONDS, 20 - (round - 1) * 2 - eliminated * 2 - answers);
 }
 function tgPickPrompt(){
   var pool = PROMPTS.filter(function(p){ return p.answers.length >= 12 && p.id !== tg.lastPromptId; });
@@ -2964,8 +2993,8 @@ function tgStartRound(){
   var players = tgConnected();
   if(players.length < 2){ tgStatus("Tag Game needs at least 2 players in the room to start.", "bad"); return false; }
   tg.state.players.forEach(function(p){
-    if(p.connected){ p.alive = true; p.waiting = false; p.bank = 0; }
-    else { p.alive = false; p.waiting = false; }
+    if(p.connected){ p.alive = true; p.waiting = false; p.bank = 0; p.hearts = TG_HEARTS; }
+    else { p.alive = false; p.waiting = false; p.hearts = 0; }
   });
   var ids = players.map(function(p){ return p.id; });
   var rot = (tg.state.round - 1) % ids.length;
@@ -2977,7 +3006,9 @@ function tgStartRound(){
   tg.state.winnerId = null;
   tg.state.phase = "playing";
   tg.state.turnPos = 0;
-  tgLogMsg("\uD83C\uDFC1 Round " + tg.state.round + " \u2014 " + tg.promptObj.q + " (" + tg.promptObj.answers.length + " answers on the board)");
+  tg.state.turnSeq = 0;
+  tg.state.lastEvent = null;
+  tgLogMsg("\uD83C\uDFC1 Round " + tg.state.round + " \u2014 " + tg.promptObj.q + " (" + tg.promptObj.answers.length + " answers on the board). Everyone starts on \u2665\u2665\u2665 \u2014 timer " + tgBaseSeconds() + "s, dropping 1s per answer. Only an Egoist answer gives a heart back.");
   tgBeginTurn();
   return true;
 }
@@ -2991,11 +3022,13 @@ function tgBeginTurn(){
   var cur = tgPlayer(order[tg.state.turnPos]);
   if(!cur){ tgEndRound(null, "Nobody is left in the room."); return; }
   tg.state.turnId = cur.id;
+  tg.state.turnSeq = (tg.state.turnSeq || 0) + 1;
   var banked = cur.bank || 0;
-  tg.allowance = tgBaseSeconds() + banked;
+  tg.baseSeconds = tgBaseSeconds();
+  tg.allowance = tg.baseSeconds + banked;
   cur.bank = 0;
   tg.deadline = Date.now() + tg.allowance * 1000;
-  tgLogMsg("\u23F1\uFE0F " + cur.name + " is on the clock \u2014 " + tg.allowance + "s" + (banked ? " (including +" + banked + "s banked)" : "") + ".");
+  tgLogMsg("\u23F1\uFE0F " + cur.name + " " + tgHeartsText(cur) + " is on the clock \u2014 " + tg.allowance + "s (" + tg.baseSeconds + "s base after " + tg.state.used.length + " answer" + (tg.state.used.length === 1 ? "" : "s") + (banked ? ", +" + banked + "s banked" : "") + ").");
   tgBroadcast();
 }
 function tgAdvance(){
@@ -3006,32 +3039,53 @@ function tgAdvance(){
 function tgEndRound(winner, note){
   tg.state.phase = "roundEnd";
   tg.state.turnId = null;
+  tg.state.lastEvent = null;
   tg.deadline = 0;
   tg.state.winnerId = winner ? winner.id : null;
   if(winner){
     winner.wins = (winner.wins || 0) + 1;
-    tgLogMsg("\uD83C\uDFC6 " + winner.name + " wins Round " + tg.state.round + " \u2014 last egoist standing!");
+    tgLogMsg("\uD83C\uDFC6 " + winner.name + " wins Round " + tg.state.round + " \u2014 last player with hearts left, finishing on " + tgHeartsText(winner) + "!");
   } else {
     tgLogMsg("\uD83C\uDFC1 Round " + tg.state.round + " ends with no winner." + (note ? " " + note : ""));
   }
   tgBroadcast();
 }
+/* Forced out regardless of hearts (disconnecting). Misses use tgLoseHeart. */
 function tgEliminate(player, reason){
   if(!player || !player.alive) { tgBroadcast(); return; }
   var wasTurn = tg.state.turnId === player.id;
   player.alive = false;
+  player.hearts = 0;
   player.bank = 0;
-  tgLogMsg("\uD83D\uDCA5 " + player.name + " is OUT \u2014 " + reason + ".");
+  tg.state.lastEvent = {kind:"out", text:"\uD83D\uDCA5 " + player.name + " is OUT \u2014 " + reason + "."};
+  tgLogMsg(tg.state.lastEvent.text);
   if(tg.state.phase !== "playing"){ tgBroadcast(); return; }
   if(tgAlive().length <= 1){ tgEndRound(tgAlive()[0] || null); return; }
   if(wasTurn) tgAdvance(); else tgBroadcast();
+}
+/* A miss on your own turn (time out / repeat / "I can't answer"): lose
+   1 heart and the turn passes on. Only losing the last heart eliminates. */
+function tgLoseHeart(player, reason){
+  if(!player || !player.alive) { tgBroadcast(); return; }
+  player.hearts = Math.max(0, tgHeartsOf(player) - 1);
+  player.bank = 0;
+  if(player.hearts <= 0){
+    player.alive = false;
+    tg.state.lastEvent = {kind:"out", text:"\uD83D\uDCA5 " + player.name + " lost their last heart \u2014 " + reason + ". OUT!"};
+  } else {
+    tg.state.lastEvent = {kind:"hit", text:"\uD83D\uDC94 " + player.name + " lost a heart \u2014 " + reason + ". " + tgHeartsText(player) + " " + player.hearts + " heart" + (player.hearts === 1 ? "" : "s") + " left."};
+  }
+  tgLogMsg(tg.state.lastEvent.text);
+  if(tg.state.phase !== "playing"){ tgBroadcast(); return; }
+  if(tgAlive().length <= 1){ tgEndRound(tgAlive()[0] || null); return; }
+  tgAdvance();
 }
 function tgHostAnswer(playerId, raw){
   if(!tg.state || tg.state.phase !== "playing") return;
   if(tg.state.turnId !== playerId) return;
   var player = tgPlayer(playerId);
   if(!player || !player.alive) return;
-  if(Date.now() > tg.deadline + 600){ tgEliminate(player, "ran out of time"); return; }
+  if(Date.now() > tg.deadline + 600){ tgLoseHeart(player, "ran out of time"); return; }
   var ans = matchAnswer(tg.promptObj, raw);
   if(!ans){
     if(playerId === "host") tgStatus("That answer isn't on the board for this prompt \u2014 the clock is still running.", "bad");
@@ -3041,13 +3095,19 @@ function tgHostAnswer(playerId, raw){
   var usedBy = null;
   tg.state.used.forEach(function(u){ if(u.name === ans.name) usedBy = u; });
   if(usedBy){
-    tgEliminate(player, "repeated " + ans.name + " (already used by " + usedBy.by + ")");
+    tgLoseHeart(player, "repeated " + ans.name + " (already used by " + usedBy.by + ")");
     return;
   }
   var bonus = TG_BONUS[ans.tier] || 0;
-  tg.state.used.push({name:ans.name, tier:ans.tier, by:player.name, byId:player.id, bonus:bonus});
+  /* Only the top rarity restores a heart: Egoist (100 pts), up to the max. */
+  var healed = ans.tier === "egoist" && tgHeartsOf(player) < TG_HEARTS;
+  if(healed) player.hearts = tgHeartsOf(player) + 1;
+  tg.state.used.push({name:ans.name, tier:ans.tier, by:player.name, byId:player.id, bonus:bonus, healed:healed});
   player.bank = Math.min(8, (player.bank || 0) + bonus);
-  tgLogMsg("\u2705 " + player.name + ": " + ans.name + " (" + TIERS[ans.tier].name + ")" + (bonus ? " \u2014 banks +" + bonus + "s" : "") + ".");
+  tg.state.lastEvent = healed
+    ? {kind:"heal", text:"\uD83D\uDC96 " + player.name + " named an Egoist answer (" + ans.name + ") and got a heart back! " + tgHeartsText(player)}
+    : null;
+  tgLogMsg("\u2705 " + player.name + ": " + ans.name + " (" + TIERS[ans.tier].name + ")" + (bonus ? " \u2014 banks +" + bonus + "s" : "") + (healed ? " and +1 heart " + tgHeartsText(player) : (ans.tier === "egoist" ? " \u2014 Egoist, hearts already full \u2665\u2665\u2665" : "")) + (tg.state.used.length >= tg.promptObj.answers.length ? "." : ". Timer drops to " + tgBaseSeconds() + "s base."));
   if(tg.state.used.length >= tg.promptObj.answers.length){
     tgLogMsg("\uD83E\uDDE9 The whole board is used up!");
     tgEndRound(player);
@@ -3058,7 +3118,7 @@ function tgHostAnswer(playerId, raw){
 function tgHostGiveUp(playerId){
   if(!tg.state || tg.state.phase !== "playing" || tg.state.turnId !== playerId) return;
   var player = tgPlayer(playerId);
-  if(player) tgEliminate(player, "tapped \u201CI can't answer\u201D");
+  if(player) tgLoseHeart(player, "tapped \u201CI can't answer\u201D");
 }
 function tgHostDrop(peerId){
   if(tg.role !== "host" || !tg.state) return;
@@ -3077,6 +3137,7 @@ function tgHostDrop(peerId){
     tgEliminate(player, "disconnected");
   } else {
     player.alive = false;
+    player.hearts = 0;
     tgBroadcast();
   }
 }
@@ -3095,7 +3156,7 @@ function tgHostHandle(peerId, conn, msg){
       name = (base + " (" + n + ")").slice(0, 16); n++;
     }
     var waiting = tg.state.phase !== "lobby";
-    tg.state.players.push({id:peerId, name:name, host:false, alive:!waiting, waiting:waiting, connected:true, wins:0, bank:0});
+    tg.state.players.push({id:peerId, name:name, host:false, alive:!waiting, waiting:waiting, connected:true, wins:0, bank:0, hearts:TG_HEARTS});
     tgLogMsg("\uD83D\uDC4B " + name + " joined the room" + (waiting ? " \u2014 they'll play from the next round" : "") + ".");
     tgBroadcast();
     return;
@@ -3113,7 +3174,7 @@ function tgStartHostTick(){
     var now = Date.now();
     if(now > tg.deadline + 600){
       var cur = tgPlayer(tg.state.turnId);
-      if(cur) tgEliminate(cur, "ran out of time");
+      if(cur) tgLoseHeart(cur, "ran out of time");
       return;
     }
     if(now - lastTickSent >= 500){
@@ -3121,7 +3182,7 @@ function tgStartHostTick(){
       var msLeft = Math.max(0, tg.deadline - now);
       Object.keys(tg.conns).forEach(function(id){
         var c = tg.conns[id];
-        if(c && c.open){ try{ c.send({t:"tick", msLeft:msLeft, allowance:tg.allowance, turnId:tg.state.turnId}); }catch(e){} }
+        if(c && c.open){ try{ c.send({t:"tick", msLeft:msLeft, allowance:tg.allowance, baseSeconds:tg.baseSeconds, turnId:tg.state.turnId}); }catch(e){} }
       });
     }
   }, 100);
@@ -3132,7 +3193,7 @@ function tgResetToHome(statusMsg, cls){
   if(tg.hostTick){ clearInterval(tg.hostTick); tg.hostTick = null; }
   if(tg.joinTimer){ clearTimeout(tg.joinTimer); tg.joinTimer = null; }
   tg.role = null; tg.peer = null; tg.conns = {}; tg.hostConn = null;
-  tg.state = null; tg.promptObj = null; tg.deadline = 0; tg.pending = false; tg.leaving = false;
+  tg.state = null; tg.promptObj = null; tg.deadline = 0; tg.baseSeconds = 0; tg.lastEventKey = ""; tg.pending = false; tg.leaving = false;
   var home = $("tgHome"), room = $("tgRoom");
   if(home) home.classList.remove("hidden");
   if(room) room.classList.add("hidden");
@@ -3161,8 +3222,8 @@ function tgTryHost(){
   peer.on("open", function(){
     tg.role = "host"; tg.code = code; tg.myId = "host"; tg.conns = {};
     tg.state = {
-      phase:"lobby", round:1, players:[{id:"host", name:tg.myName, host:true, alive:true, waiting:false, connected:true, wins:0, bank:0}],
-      order:[], turnPos:0, turnId:null, prompt:null, used:[], winnerId:null, roundPlayers:0,
+      phase:"lobby", round:1, players:[{id:"host", name:tg.myName, host:true, alive:true, waiting:false, connected:true, wins:0, bank:0, hearts:TG_HEARTS}],
+      order:[], turnPos:0, turnId:null, turnSeq:0, lastEvent:null, prompt:null, used:[], winnerId:null, roundPlayers:0,
       log:["\uD83C\uDFDF\uFE0F " + tg.myName + " created the room. Share code " + code + " \u2014 up to " + TG_MAX_PLAYERS + " players."]
     };
     tgStartHostTick();
@@ -3230,7 +3291,12 @@ function tgGuestHandle(msg){
   if(msg.t === "state"){
     if(tg.joinTimer){ clearTimeout(tg.joinTimer); tg.joinTimer = null; }
     tg.state = msg.s;
-    tg.allowance = msg.s.allowance || 0;
+    if(!Array.isArray(tg.state.players)) tg.state.players = [];
+    if(!Array.isArray(tg.state.used)) tg.state.used = [];
+    if(!Array.isArray(tg.state.log)) tg.state.log = [];
+    tg.state.round = Number(tg.state.round) || 1;
+    tg.allowance = Number(msg.s.allowance) || 0;
+    tg.baseSeconds = Number(msg.s.baseSeconds) || 0;
     tg.deadline = Date.now() + (msg.s.msLeft || 0);
     tg.pending = false;
     tgStatus("");
@@ -3238,7 +3304,8 @@ function tgGuestHandle(msg){
   } else if(msg.t === "tick"){
     if(tg.state && tg.state.phase === "playing" && msg.turnId === tg.state.turnId){
       tg.deadline = Date.now() + (msg.msLeft || 0);
-      if(msg.allowance) tg.allowance = msg.allowance;
+      if(msg.allowance) tg.allowance = Number(msg.allowance) || 0;
+      if(msg.baseSeconds) tg.baseSeconds = Number(msg.baseSeconds) || 0;
     }
   } else if(msg.t === "full"){
     tg.leaving = true;
@@ -3293,13 +3360,14 @@ function tgMyTurn(){
 function tgPlayerStatus(p){
   var s = tg.state;
   if(!p.connected) return "disconnected";
-  if(s.phase === "lobby") return p.wins ? "\uD83C\uDFC6 " + p.wins + " win" + (p.wins === 1 ? "" : "s") : "ready";
+  var wins = Number(p.wins) || 0, bank = Number(p.bank) || 0;
+  if(s.phase === "lobby") return wins ? "\uD83C\uDFC6 " + wins + " win" + (wins === 1 ? "" : "s") : "ready";
   if(p.waiting) return "waiting for next round";
   if(s.phase === "playing" && s.turnId === p.id) return "\u25B6 on the clock";
   if(!p.alive) return "\uD83D\uDCA5 OUT";
-  var bits = "still in";
-  if(p.bank) bits += " \u00B7 <b>+" + p.bank + "s banked</b>";
-  if(p.wins) bits += " \u00B7 \uD83C\uDFC6 " + p.wins;
+  var bits = tgHeartsOf(p) + " heart" + (tgHeartsOf(p) === 1 ? "" : "s") + " left";
+  if(bank) bits += " \u00B7 <b>+" + bank + "s banked</b>";
+  if(wins) bits += " \u00B7 \uD83C\uDFC6 " + wins;
   return bits;
 }
 function tgRender(){
@@ -3340,17 +3408,34 @@ function tgRender(){
     var turnEl = $("tgTurn");
     turnEl.classList.toggle("mine", tgMyTurn());
     if(tgMyTurn()){
-      turnEl.innerHTML = "Your turn, " + esc(me ? me.name : "") + "!<small>Name a valid answer that hasn't been used yet. Rarer = more time banked.</small>";
+      turnEl.innerHTML = "Your turn, " + esc(me ? me.name : "") + "! " + tgHeartsText(me) + "<small>Name a valid answer that hasn't been used yet. A miss costs a heart \u2014 only an Egoist answer gives one back. Rarer = more time banked.</small>";
     } else if(me && !me.alive && !me.waiting){
-      turnEl.innerHTML = "You're out \u2014 spectating<small>" + esc(cur ? cur.name : "") + " is on the clock.</small>";
+      turnEl.innerHTML = "You're out \u2014 spectating<small>" + esc(cur ? cur.name : "") + " " + tgHeartsText(cur) + " is on the clock.</small>";
     } else if(me && me.waiting){
-      turnEl.innerHTML = "You join next round<small>" + esc(cur ? cur.name : "") + " is on the clock.</small>";
+      turnEl.innerHTML = "You join next round<small>" + esc(cur ? cur.name : "") + " " + tgHeartsText(cur) + " is on the clock.</small>";
     } else {
-      turnEl.innerHTML = esc(cur ? cur.name : "") + " is on the clock\u2026<small>Think of your answer now \u2014 just don't repeat a used one.</small>";
+      turnEl.innerHTML = esc(cur ? cur.name : "") + " " + tgHeartsText(cur) + " is on the clock\u2026<small>Think of your answer now \u2014 just don't repeat a used one. You have " + tgHeartsText(me) + ".</small>";
     }
-    var turnKey = s.round + "|" + s.turnId + "|" + s.used.length;
+    var hitEl = $("tgHit");
+    if(s.lastEvent && s.lastEvent.text){
+      hitEl.textContent = s.lastEvent.text;
+      hitEl.className = "tg-hit " + (s.lastEvent.kind || "hit");
+      var eventKey = (s.turnSeq || 0) + "|" + s.lastEvent.text;
+      if(eventKey !== tg.lastEventKey){
+        tg.lastEventKey = eventKey;
+        hitEl.classList.remove("pulse"); void hitEl.offsetWidth; hitEl.classList.add("pulse");
+      }
+    } else {
+      hitEl.className = "tg-hit hidden";
+      hitEl.textContent = "";
+    }
+    var baseNow = Number(tg.baseSeconds) || tgBaseSeconds();
+    var allowanceNow = Number(tg.allowance) || 0;
+    var bankedNow = Math.max(0, allowanceNow - baseNow);
+    $("tgSpeed").innerHTML = "\u26A1 <b>" + baseNow + "s</b> base timer this turn \u00B7 " + s.used.length + " answer" + (s.used.length === 1 ? "" : "s") + " given (\u22121s each" + (baseNow <= TG_MIN_SECONDS ? ", at the " + TG_MIN_SECONDS + "s minimum" : "") + ")" + (bankedNow ? " \u00B7 <b>+" + bankedNow + "s</b> banked = " + allowanceNow + "s total" : "");
+    var turnKey = s.round + "|" + (s.turnSeq || 0) + "|" + s.turnId + "|" + s.used.length;
     if(turnKey !== tg.lastTurnKey){
-      var becameMine = tgMyTurn() && tg.lastTurnKey.split("|")[1] !== String(s.turnId);
+      var becameMine = tgMyTurn() && tg.lastTurnKey.split("|")[2] !== String(s.turnId);
       tg.lastTurnKey = turnKey;
       tg.giveUpArmedUntil = 0;
       $("tgGiveUp").textContent = "I can't answer";
@@ -3367,7 +3452,7 @@ function tgRender(){
 
   if(s.phase === "roundEnd"){
     var winner = s.winnerId ? tgPlayer(s.winnerId) : null;
-    $("tgWinner").textContent = winner ? ("\uD83C\uDFC6 " + winner.name + " wins Round " + s.round + "!") : "Round " + s.round + " over \u2014 no winner";
+    $("tgWinner").textContent = winner ? ("\uD83C\uDFC6 " + winner.name + " wins Round " + s.round + "! " + tgHeartsText(winner)) : "Round " + s.round + " over \u2014 no winner";
     var hostBtns = tg.role === "host";
     $("tgNext").classList.toggle("hidden", !hostBtns);
     $("tgRematch").classList.toggle("hidden", !hostBtns);
@@ -3375,23 +3460,24 @@ function tgRender(){
     $("tgNext").disabled = connected < 2;
     $("tgRematch").disabled = connected < 2;
     $("tgEndNote").textContent = hostBtns
-      ? (connected < 2 ? "You need at least 2 connected players for another round \u2014 share code " + tg.code + "." : "Next prompt keeps the win standings and the clock gets faster. Rematch resets wins and the clock.")
+      ? (connected < 2 ? "You need at least 2 connected players for another round \u2014 share code " + tg.code + "." : "Next prompt keeps the win standings, resets everyone to \u2665\u2665\u2665, and the clock gets faster. Rematch resets wins, hearts and the clock.")
       : "Waiting for the host to pick the next prompt or a rematch\u2026";
   }
 
-  var standings = s.players.slice().sort(function(a, b){ return (b.wins || 0) - (a.wins || 0); });
-  var showStandings = s.phase === "roundEnd" || s.players.some(function(p){ return p.wins > 0; });
+  var standings = s.players.slice().sort(function(a, b){ return (Number(b.wins) || 0) - (Number(a.wins) || 0); });
+  var showStandings = s.phase === "roundEnd" || s.players.some(function(p){ return (Number(p.wins) || 0) > 0; });
   var list = showStandings ? standings : s.players;
   $("tgPlayers").innerHTML = list.map(function(p){
     var cls = "tg-player" + (s.phase === "playing" && s.turnId === p.id ? " turn" : "") + ((!p.alive && s.phase !== "lobby") || !p.connected ? " out" : "");
     var tags = (p.host ? "<span class='tag host'>HOST</span>" : "") + (p.id === tg.myId ? "<span class='tag'>YOU</span>" : "");
-    var wins = showStandings ? " \u00B7 \uD83C\uDFC6 " + (p.wins || 0) : "";
-    return "<li class='" + cls + "'><span class='nm'>" + esc(p.name) + "</span>" + tags + "<span class='st'>" + tgPlayerStatus(p) + (s.phase === "roundEnd" ? "" : wins) + "</span></li>";
+    var wins = showStandings ? " \u00B7 \uD83C\uDFC6 " + (Number(p.wins) || 0) : "";
+    return "<li class='" + cls + "'><span class='nm'>" + esc(p.name) + "</span>" + tgHeartsHTML(p) + tags + "<span class='st'>" + tgPlayerStatus(p) + (s.phase === "roundEnd" ? "" : wins) + "</span></li>";
   }).join("");
 
   $("tgUsed").innerHTML = s.used.length
     ? s.used.map(function(u){
-        return "<span class='tg-chip'><b>" + esc(u.name) + "</b> \u00B7 <span style='color:" + TIERS[u.tier].color + "'>" + TIERS[u.tier].name + "</span> \u00B7 " + esc(u.by) + (u.bonus ? " \u00B7 +" + u.bonus + "s" : "") + "</span>";
+        var tier = TIERS[u.tier] || TIERS.plankton, uBonus = Number(u.bonus) || 0;
+        return "<span class='tg-chip'><b>" + esc(u.name) + "</b> \u00B7 <span style='color:" + tier.color + "'>" + tier.name + "</span> \u00B7 " + esc(u.by) + (uBonus ? " \u00B7 +" + uBonus + "s" : "") + (u.healed ? " \u00B7 +1 \u2665" : "") + "</span>";
       }).join("")
     : "<span class='tg-chip'>No answers used yet this round.</span>";
 
@@ -3405,8 +3491,10 @@ function tgRenderTimer(){
   var frac = tg.allowance > 0 ? Math.min(1, msLeft / (tg.allowance * 1000)) : 0;
   if(fill) fill.style.width = (frac * 100).toFixed(1) + "%";
   var low = msLeft <= 5000;
+  var fast = !low && (tg.baseSeconds || 99) <= 10;
   num.classList.toggle("low", low);
-  if(bar) bar.classList.toggle("low", low);
+  num.classList.toggle("fast", fast);
+  if(bar){ bar.classList.toggle("low", low); bar.classList.toggle("fast", fast); }
 }
 function tgValidate(){
   var btn = $("tgLock"), hint = $("tgHint"), input = $("tgInput");
@@ -3428,11 +3516,12 @@ function tgValidate(){
       tg.state.used.forEach(function(u){ if(u.name === ans.name) usedBy = u; });
       if(usedBy){
         cls = "valid-hint bad";
-        msg = "\u26A0\uFE0F " + ans.name + " was already used by " + usedBy.by + " \u2014 locking it in eliminates you!";
+        var myHearts = tgHeartsOf(tgPlayer(tg.myId));
+        msg = "\u26A0\uFE0F " + ans.name + " was already used by " + usedBy.by + " \u2014 locking it in " + (myHearts <= 1 ? "costs your last heart and eliminates you!" : "costs you a heart (" + myHearts + " \u2192 " + (myHearts - 1) + ")!");
       } else {
         cls = "valid-hint ok";
         var bonus = TG_BONUS[ans.tier] || 0;
-        msg = "\u2713 Recognized \u2014 " + ans.name + " (" + TIERS[ans.tier].name + ")" + (bonus ? ", banks +" + bonus + "s for your next turn" : "") + ". Lock it in!";
+        msg = "\u2713 Recognized \u2014 " + ans.name + " (" + TIERS[ans.tier].name + ")" + (bonus ? ", banks +" + bonus + "s for your next turn" : "") + (ans.tier === "egoist" ? (tgHeartsOf(tgPlayer(tg.myId)) < TG_HEARTS ? ", and restores 1 heart \u2665" : ", hearts already full \u2665\u2665\u2665") : "") + ". Lock it in!";
       }
     } else {
       cls = "valid-hint bad";
@@ -3467,7 +3556,7 @@ function tgGiveUp(){
   var now = Date.now();
   if(now > tg.giveUpArmedUntil){
     tg.giveUpArmedUntil = now + 3000;
-    $("tgGiveUp").textContent = "Tap again \u2014 you're out";
+    $("tgGiveUp").textContent = tgHeartsOf(tgPlayer(tg.myId)) <= 1 ? "Tap again \u2014 you're out" : "Tap again \u2014 lose a heart";
     setTimeout(function(){
       if(Date.now() > tg.giveUpArmedUntil) $("tgGiveUp").textContent = "I can't answer";
     }, 3100);
@@ -3524,7 +3613,7 @@ function tgBind(){
     if(tg.role !== "host") return;
     tg.state.round = 1;
     tg.state.players.forEach(function(p){ p.wins = 0; });
-    tgLogMsg("\uD83D\uDD01 Rematch \u2014 wins reset, clock back to full.");
+    tgLogMsg("\uD83D\uDD01 Rematch \u2014 wins and hearts reset, clock back to full.");
     if(tgStartRound()) tgStatus("");
   });
   $("tgToLobby").addEventListener("click", function(){
@@ -3533,7 +3622,8 @@ function tgBind(){
     tg.state.turnId = null;
     tg.state.used = [];
     tg.state.prompt = null;
-    tg.state.players.forEach(function(p){ p.alive = p.connected; p.waiting = false; p.bank = 0; });
+    tg.state.players.forEach(function(p){ p.alive = p.connected; p.waiting = false; p.bank = 0; p.hearts = p.connected ? TG_HEARTS : 0; });
+    tg.state.lastEvent = null;
     tgLogMsg("\uD83C\uDFDF\uFE0F Back in the lobby \u2014 win standings kept.");
     tgBroadcast();
   });
