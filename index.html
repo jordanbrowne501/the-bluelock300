@@ -337,6 +337,80 @@
   .tg-timer-num.fast{color:var(--gold)}
   .tg-timer-bar.fast i{background:linear-gradient(90deg,var(--pink),var(--bad))}
 
+
+  /* ---------- Tag Game circle: players around the prompt, ball passes ---------- */
+  .tg-pitch{position:relative;width:100%;max-width:700px;aspect-ratio:4/3;margin:16px auto 4px;border:3px solid #04263f;box-shadow:0 0 0 3px #02122b,8px 8px 0 rgba(0,0,0,.3);overflow:hidden;background:linear-gradient(90deg,transparent calc(50% - 1px),rgba(255,255,255,.25) calc(50% - 1px),rgba(255,255,255,.25) calc(50% + 1px),transparent calc(50% + 1px)),repeating-linear-gradient(90deg,#168544 0 54px,#12753b 54px 108px)}
+  .tg-pitch::before{content:"";position:absolute;inset:10px;border:2px solid rgba(255,255,255,.35);pointer-events:none}
+  .tg-pitch::after{content:"";position:absolute;left:50%;top:50%;width:36%;aspect-ratio:1/1;border:2px solid rgba(255,255,255,.30);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+  .tg-pitch-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:min(46%,360px);background:rgba(2,18,43,.94);border:3px solid var(--cyan);box-shadow:5px 5px 0 rgba(0,0,0,.35);padding:12px 14px;text-align:center}
+  .tg-center-kicker{font-family:"Press Start 2P",monospace;font-size:8.5px;line-height:1.7;letter-spacing:.5px;color:var(--cyan);text-transform:uppercase}
+  .tg-center-q{font-family:"Press Start 2P",monospace;font-size:clamp(11px,2.2vw,16px);line-height:1.65;margin:6px 0 0;text-transform:uppercase;color:#fff}
+  .tg-center-sub{margin:5px 0 0;color:var(--muted);font-size:17.5px;line-height:1.3}
+  .tg-seat{position:absolute;width:96px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:3;transition:left .55s ease,top .55s ease;animation:tgSeatIn .35s ease-out}
+  @keyframes tgSeatIn{from{opacity:0;transform:translate(-50%,-50%) scale(.75)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  .tg-seat-ring{width:58px;height:58px;border:3px solid #02122b;background:#fff;box-shadow:3px 3px 0 rgba(0,0,0,.35);line-height:0;flex:none}
+  .tg-seat-av{width:100%;height:100%;object-fit:cover;object-position:center;display:block;background:#fff}
+  .tg-seat.me .tg-seat-ring{border-color:var(--cyan)}
+  .tg-seat.turn{z-index:5}
+  .tg-seat.turn .tg-seat-ring{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,233,74,.55),0 0 18px rgba(255,233,74,.65);animation:tgSeatPulse .9s ease-in-out infinite alternate}
+  @keyframes tgSeatPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+  .tg-seat-plate{width:100%;margin-top:4px;background:rgba(2,18,43,.93);border:2px solid var(--line);padding:3px 6px 4px;text-align:center;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+  .tg-seat.me .tg-seat-plate{border-color:var(--cyan)}
+  .tg-seat.turn .tg-seat-plate{border-color:var(--gold)}
+  .tg-seat-name{color:#fff;font-weight:700;font-size:17.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tg-seat.turn .tg-seat-name{color:var(--gold)}
+  .tg-seat-hearts{line-height:1.15}
+  .tg-seat .tg-hearts{font-size:15px;letter-spacing:1px}
+  .tg-seat-hearts.flash{animation:tgHeartsFlash .6s ease}
+  @keyframes tgHeartsFlash{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+  .tg-seat-meta{min-height:14px;color:var(--faint);font-size:13.5px;line-height:1.15;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tg-seat.out{opacity:.58}
+  .tg-seat.out .tg-seat-ring{filter:grayscale(1)}
+  .tg-seat.out .tg-seat-plate{border-color:#33506e}
+  .tg-seat.out .tg-seat-name{color:var(--muted);text-decoration:line-through}
+  .tg-seat.waiting{opacity:.78}
+  .tg-seat.waiting .tg-seat-ring{border-style:dashed;border-color:var(--faint)}
+  .tg-seat.gone{opacity:.45}
+  .tg-seat.gone .tg-seat-ring{filter:grayscale(1)}
+  .tg-seat-delta{position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:6;font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.5;padding:3px 7px;border:2px solid;opacity:0;pointer-events:none;white-space:nowrap}
+  .tg-seat-delta.hit{background:#8e2547;color:#ffe3e9;border-color:var(--bad)}
+  .tg-seat-delta.heal{background:#0d4d2e;color:#d9ffea;border-color:var(--good)}
+  .tg-seat-delta.show{animation:tgDelta 1.7s ease-out forwards}
+  @keyframes tgDelta{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}18%{opacity:1;transform:translate(-50%,0) scale(1.12)}35%{transform:translate(-50%,-4px) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-24px) scale(1)}}
+  .tg-ball{position:absolute;z-index:4;width:clamp(27px,6vw,37px);transform:translate(-50%,-50%);transition:left .7s cubic-bezier(.45,.05,.35,1),top .7s cubic-bezier(.45,.05,.35,1);filter:drop-shadow(0 5px 4px rgba(0,0,0,.45));pointer-events:none}
+  .tg-ball.no-anim{transition:none}
+  .tg-ball-inner{display:block;line-height:0}
+  .tg-ball-inner svg{width:100%;height:auto;display:block}
+  .tg-ball-inner.passing{animation:tgBallPass .7s ease}
+  @keyframes tgBallPass{0%{transform:translateY(0) rotate(0deg) scale(1)}45%{transform:translateY(-22px) rotate(170deg) scale(1.12)}100%{transform:translateY(0) rotate(340deg) scale(1)}}
+  @media (max-width:640px){
+    .tg-pitch{aspect-ratio:1/1}
+    .tg-pitch-center{width:50%;padding:10px 10px}
+    .tg-center-q{font-size:11px}
+    .tg-center-sub{font-size:16px}
+    .tg-seat{width:80px}
+    .tg-seat-ring{width:46px;height:46px}
+    .tg-seat-name{font-size:15.5px}
+    .tg-seat .tg-hearts{font-size:13.5px}
+    .tg-seat-meta{font-size:12.5px;min-height:13px}
+  }
+  @media (max-width:380px){
+    .tg-pitch{aspect-ratio:1/1.06}
+    .tg-pitch-center{width:52%}
+    .tg-center-q{font-size:10px}
+    .tg-seat{width:66px}
+    .tg-seat-ring{width:40px;height:40px}
+    .tg-seat-name{font-size:14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .tg-seat{transition:none;animation:none}
+    .tg-seat.turn .tg-seat-ring{animation:none}
+    .tg-seat-hearts.flash{animation:none}
+    .tg-ball{transition:none}
+    .tg-ball-inner.passing{animation:none}
+    .tg-seat-delta.show{animation:none;opacity:1}
+  }
+
   /* ---------- Tag Game icons: unlabeled chibi grid, preview below ---------- */
   .tg-icon-picker{border:3px solid var(--cyan);background:linear-gradient(180deg,rgba(46,230,255,.07),rgba(2,18,43,.55));padding:18px 14px 16px;margin-top:14px;text-align:center}
   .tg-icon-title{font-family:"Press Start 2P",monospace;font-size:clamp(14px,3vw,19px);line-height:1.6;color:#fff;text-transform:uppercase;margin:0 0 14px}
@@ -611,7 +685,7 @@
   <!-- ============ TAG GAME ============ -->
   <section id="scrTag" class="panel hidden">
     <h3 class="sec">&#9873; Tag Game &mdash; online multiplayer</h3>
-    <p class="hintline" style="margin-top:0">One prompt from the Blue Lock boards for everyone. Players take turns typing a valid answer that <b style="color:#fff">has not been used yet</b> this round. Everyone starts with <b style="color:#fff">3 hearts</b>. Run out of time, repeat an answer, or tap &ldquo;I can&rsquo;t answer&rdquo; and you <b style="color:#fff">lose 1 heart</b> and the turn passes on &mdash; you&rsquo;re only eliminated when you lose your last heart. <b style="color:#fff">Every successful answer knocks 1s off the next turn&rsquo;s timer</b> (minimum 6s base), on top of it getting faster as players drop out and every new round. Rarer answers <b style="color:#fff">bank extra time</b> for your next turn, and <b style="color:#fff">only the top-rarity Egoist answer gives a heart back</b> (up to 3 max) &mdash; World Class and below never restore hearts. Last player with hearts remaining wins the round. <b style="color:#fff">Pick your icon below</b> before you create or join &mdash; it shows next to your name and hearts for everyone in the room.</p>
+    <p class="hintline" style="margin-top:0">One prompt from the Blue Lock boards for everyone. Players take turns typing a valid answer that <b style="color:#fff">has not been used yet</b> this round. Everyone starts with <b style="color:#fff">3 hearts</b>. Run out of time, repeat an answer, or tap &ldquo;I can&rsquo;t answer&rdquo; and you <b style="color:#fff">lose 1 heart</b> and the turn passes on &mdash; you&rsquo;re only eliminated when you lose your last heart. <b style="color:#fff">Every successful answer knocks 1s off the next turn&rsquo;s timer</b> (minimum 6s base), on top of it getting faster as players drop out and every new round. Rarer answers <b style="color:#fff">bank extra time</b> for your next turn, and <b style="color:#fff">only the top-rarity Egoist answer gives a heart back</b> (up to 3 max) &mdash; World Class and below never restore hearts. Last player with hearts remaining wins the round. Everyone stands in a <b style="color:#fff">circle on the pitch</b> around the prompt, and the <b style="color:#fff">soccer ball is passed to whoever is on the clock</b> &mdash; watch it travel when the turn changes. <b style="color:#fff">Pick your icon below</b> before you create or join &mdash; it shows next to your name and hearts for everyone in the room.</p>
     <div class="tg-bonus" aria-label="Extra time banked by rarity">
       <span><b>&#9829;&#9829;&#9829;</b> 3 hearts &mdash; a miss costs 1</span><span><b>Timer</b> &minus;1s per answer</span><span><b>Tap-In</b> +0s</span><span><b>Squad Player</b> +1s</span><span><b>Star Striker</b> +2s</span><span><b>Newgen XI</b> +3s</span><span><b>World Class</b> +4s</span><span><b>Egoist</b> +6s &amp; +1 &#9829;</span>
     </div>
@@ -661,6 +735,17 @@
         <button class="btn btn-danger" id="tgLeave" type="button">Leave room</button>
       </div>
 
+
+      <div class="tg-pitch" id="tgPitch">
+        <div class="tg-pitch-center">
+          <div class="tg-center-kicker" id="tgCenterKicker">Lobby</div>
+          <h2 class="tg-center-q" id="tgQ"></h2>
+          <p class="tg-center-sub" id="tgCenterSub"></p>
+        </div>
+        <div id="tgSeats"></div>
+        <div class="tg-ball hidden" id="tgBall" aria-hidden="true"><span class="tg-ball-inner" id="tgBallInner"></span></div>
+      </div>
+
       <div id="tgLobbyBlock">
         <p class="hintline" id="tgLobbyNote" aria-live="polite"></p>
         <div class="tg-actions">
@@ -674,7 +759,6 @@
           <span class="pill arc" id="tgArc"></span>
           <span class="pill" id="tgLeftPill"></span>
         </div>
-        <h2 class="prompt-q" id="tgQ"></h2>
         <p class="prompt-sub" id="tgSub"></p>
         <div class="tg-hit hidden" id="tgHit" aria-live="polite"></div>
         <div class="tg-turn" id="tgTurn" aria-live="polite"></div>
@@ -2934,7 +3018,8 @@ var tg = {
   conns:{}, hostConn:null, state:null, promptObj:null,
   deadline:0, allowance:0, baseSeconds:0, lastEventKey:"", hostTick:null, renderTick:null,
   peerWaiters:null, joinTimer:null, pending:false, leaving:false,
-  lastTurnKey:"", lastPromptId:null, giveUpArmedUntil:0, hostAttempts:0
+  lastTurnKey:"", lastPromptId:null, giveUpArmedUntil:0, hostAttempts:0,
+  seatEls:{}, prevHearts:{}, prevPhase:null, ballHolderId:null, ballPosKey:""
 };
 
 function tgStatus(msg, cls){
@@ -3284,6 +3369,9 @@ function tgResetToHome(statusMsg, cls){
   if(tg.joinTimer){ clearTimeout(tg.joinTimer); tg.joinTimer = null; }
   tg.role = null; tg.peer = null; tg.conns = {}; tg.hostConn = null;
   tg.state = null; tg.promptObj = null; tg.deadline = 0; tg.baseSeconds = 0; tg.lastEventKey = ""; tg.pending = false; tg.leaving = false;
+  tg.seatEls = {}; tg.prevHearts = {}; tg.prevPhase = null; tg.ballHolderId = null; tg.ballPosKey = "";
+  var seatsEl = $("tgSeats"); if(seatsEl) seatsEl.innerHTML = "";
+  var ballEl = $("tgBall"); if(ballEl) ballEl.classList.add("hidden");
   var home = $("tgHome"), room = $("tgRoom");
   if(home) home.classList.remove("hidden");
   if(room) room.classList.add("hidden");
@@ -3462,6 +3550,171 @@ function tgPlayerStatus(p){
   if(wins) bits += " \u00B7 \uD83C\uDFC6 " + wins;
   return bits;
 }
+
+/* ---------- Tag Game circle: seats around the prompt, ball = whose turn ----------
+   Seats follow turn order (state.order) so the ball passes to the next seat
+   around the circle; waiting / disconnected players keep their spot after
+   them. Seat elements are reused across renders so they glide when the
+   circle reshapes, and the ball element is persistent so it can travel. */
+function tgCircleOrder(s){
+  var byId = {}, list = [];
+  s.players.forEach(function(p){ byId[p.id] = p; });
+  if(s.phase !== "lobby" && Array.isArray(s.order)){
+    s.order.forEach(function(id){ if(byId[id]){ list.push(byId[id]); delete byId[id]; } });
+  }
+  s.players.forEach(function(p){ if(byId[p.id]) list.push(p); });
+  return list;
+}
+/* Evenly around an ellipse, first seat at the top, clockwise: 2 players end
+   up opposite each other, 3 in a triangle, up to 8 around the circle. */
+function tgSeatPos(i, n){
+  if(n <= 1) return {x:50, y:76};
+  var ang = (-90 + i * 360 / n) * Math.PI / 180;
+  return {x:50 + 37.5 * Math.cos(ang), y:50 + 35.5 * Math.sin(ang)};
+}
+/* The ball sits just inside its player's seat, toward the centre. */
+function tgBallPos(seat){
+  return {x:50 + (seat.x - 50) * 0.76, y:50 + (seat.y - 50) * 0.76};
+}
+function tgSeatMeta(p, s){
+  var bits = [];
+  if(p.id === tg.myId) bits.push("YOU");
+  if(p.host) bits.push("HOST");
+  if(!p.connected) bits.push("LEFT");
+  else if(p.waiting && s.phase !== "lobby") bits.push("NEXT ROUND");
+  else if(!p.alive && s.phase !== "lobby") bits.push("OUT");
+  else if(s.phase === "playing" && Number(p.bank) > 0) bits.push("+" + p.bank + "s BANKED");
+  if(s.phase === "roundEnd" && Number(p.wins) > 0) bits.push("\uD83C\uDFC6 " + p.wins);
+  return bits.join(" \u00B7 ");
+}
+function tgRenderCircle(s){
+  var wrap = $("tgSeats"); if(!wrap) return;
+  var players = tgCircleOrder(s);
+  var posById = {}, seen = {};
+  players.forEach(function(p, i){
+    var pos = tgSeatPos(i, players.length);
+    posById[p.id] = pos;
+    seen[p.id] = true;
+    var el = tg.seatEls[p.id];
+    if(!el){
+      el = document.createElement("div");
+      el.className = "tg-seat";
+      el.innerHTML = "<div class='tg-seat-ring'><img class='tg-seat-av' alt='' loading='lazy' /></div>"
+        + "<div class='tg-seat-plate'><div class='tg-seat-name'></div><div class='tg-seat-hearts'></div><div class='tg-seat-meta'></div></div>"
+        + "<div class='tg-seat-delta' aria-hidden='true'></div>";
+      el.style.left = pos.x + "%";
+      el.style.top = pos.y + "%";
+      wrap.appendChild(el);
+      tg.seatEls[p.id] = el;
+    }
+    el.style.left = pos.x + "%";
+    el.style.top = pos.y + "%";
+    el.classList.toggle("turn", s.phase === "playing" && s.turnId === p.id);
+    el.classList.toggle("me", p.id === tg.myId);
+    el.classList.toggle("out", !!p.connected && !p.alive && s.phase !== "lobby" && !p.waiting);
+    el.classList.toggle("waiting", !!p.connected && !!p.waiting && s.phase !== "lobby");
+    el.classList.toggle("gone", !p.connected);
+    var img = el.querySelector(".tg-seat-av");
+    var icon = tgValidIcon(p.icon);
+    if(img.getAttribute("data-icon") !== String(icon)){
+      img.setAttribute("data-icon", String(icon));
+      img.src = tgIconSrc(icon);
+    }
+    var nameEl = el.querySelector(".tg-seat-name");
+    if(nameEl.textContent !== p.name) nameEl.textContent = p.name;
+    var hearts = tgHeartsOf(p);
+    var heartsEl = el.querySelector(".tg-seat-hearts");
+    if(el.getAttribute("data-hearts") !== String(hearts)){
+      el.setAttribute("data-hearts", String(hearts));
+      heartsEl.innerHTML = tgHeartsHTML(p);
+    }
+    var metaEl = el.querySelector(".tg-seat-meta");
+    var meta = tgSeatMeta(p, s);
+    if(metaEl.textContent !== meta) metaEl.textContent = meta;
+    /* Heart loss / gain floats off the seat. Only mid-round changes count,
+       so the reset to 3 hearts at a new round never flashes as a heal. */
+    var prev = tg.prevHearts[p.id];
+    if(prev !== undefined && prev !== hearts && tg.prevPhase === "playing"){
+      var diff = hearts - prev;
+      var badge = el.querySelector(".tg-seat-delta");
+      badge.textContent = (diff > 0 ? "+" + diff : String(diff)) + " \u2665";
+      badge.className = "tg-seat-delta " + (diff > 0 ? "heal" : "hit");
+      void badge.offsetWidth;
+      badge.classList.add("show");
+      heartsEl.classList.remove("flash"); void heartsEl.offsetWidth; heartsEl.classList.add("flash");
+    }
+    tg.prevHearts[p.id] = hearts;
+  });
+  Object.keys(tg.seatEls).forEach(function(id){
+    if(!seen[id]){
+      var el = tg.seatEls[id];
+      if(el && el.parentNode) el.parentNode.removeChild(el);
+      delete tg.seatEls[id];
+      delete tg.prevHearts[id];
+    }
+  });
+
+  /* Centre of the circle: the prompt while playing, lobby / winner otherwise. */
+  var kicker = $("tgCenterKicker"), q = $("tgQ"), sub = $("tgCenterSub");
+  if(s.phase === "playing" && s.prompt){
+    kicker.textContent = s.prompt.arc || "Tag Game";
+    q.textContent = s.prompt.q;
+    sub.textContent = "";
+    sub.classList.add("hidden");
+  } else if(s.phase === "roundEnd"){
+    var winner = s.winnerId ? tgPlayer(s.winnerId) : null;
+    kicker.textContent = "Round " + s.round + " over";
+    q.textContent = winner ? "\uD83C\uDFC6 " + winner.name + " wins!" : "No winner";
+    sub.textContent = winner ? tgHeartsText(winner) + " \u2014 last player with hearts left" : "Nobody left standing";
+    sub.classList.remove("hidden");
+  } else {
+    var connected = tgConnected().length;
+    kicker.textContent = "Lobby \u00B7 " + connected + "/" + TG_MAX_PLAYERS + " players";
+    q.textContent = connected < 2 ? "Waiting for players" : (tg.role === "host" ? "Ready to kick off" : "Waiting for the host");
+    sub.textContent = connected < 2
+      ? "Share code " + tg.code + " \u2014 friends take their spot in the circle"
+      : "Everyone is in the circle \u2014 the ball goes to whoever is on the clock";
+    sub.classList.remove("hidden");
+  }
+
+  /* The ball: with the player on the clock, travelling across the circle
+     when the turn passes (and to the winner when the round ends). */
+  var ball = $("tgBall");
+  var targetId = s.phase === "playing" ? s.turnId : (s.phase === "roundEnd" ? s.winnerId : null);
+  if(!targetId || !posById[targetId]){
+    ball.classList.add("hidden");
+    tg.ballHolderId = null;
+    tg.ballPosKey = "";
+  } else {
+    var bp = tgBallPos(posById[targetId]);
+    var key = bp.x.toFixed(2) + "|" + bp.y.toFixed(2);
+    var wasHidden = ball.classList.contains("hidden");
+    ball.classList.remove("hidden");
+    if(tg.ballHolderId !== targetId){
+      var animate = !wasHidden && !!tg.ballHolderId;
+      if(animate){
+        ball.classList.remove("no-anim");
+        var inner = $("tgBallInner");
+        inner.classList.remove("passing"); void inner.offsetWidth; inner.classList.add("passing");
+      } else {
+        ball.classList.add("no-anim");
+      }
+      ball.style.left = bp.x + "%";
+      ball.style.top = bp.y + "%";
+      if(!animate){ void ball.offsetWidth; ball.classList.remove("no-anim"); }
+      tg.ballHolderId = targetId;
+      tg.ballPosKey = key;
+    } else if(tg.ballPosKey !== key){
+      /* Circle reshaped under the same holder: glide along with the seat. */
+      ball.classList.remove("no-anim");
+      ball.style.left = bp.x + "%";
+      ball.style.top = bp.y + "%";
+      tg.ballPosKey = key;
+    }
+  }
+  tg.prevPhase = s.phase;
+}
+
 function tgRender(){
   if(!tg.state) return;
   var s = tg.state;
@@ -3472,6 +3725,7 @@ function tgRender(){
   $("tgLobbyBlock").classList.toggle("hidden", s.phase !== "lobby");
   $("tgGameBlock").classList.toggle("hidden", s.phase !== "playing");
   $("tgEndBlock").classList.toggle("hidden", s.phase !== "roundEnd");
+  tgRenderCircle(s);
 
   var connected = tgConnected().length;
   if(s.phase === "lobby"){
@@ -3668,6 +3922,8 @@ function tgGiveUp(){
   }
 }
 function tgBind(){
+  var ballInner = $("tgBallInner");
+  if(ballInner) ballInner.innerHTML = ballSVG(37);
   var open = $("btnTagGame");
   if(open) open.addEventListener("click", function(){
     showScreen("tag");
