@@ -4610,21 +4610,31 @@ function lev(a,b){
 }
 function matchAnswer(prompt, raw){
   var input = norm(raw); if(!input) return null;
+  var i, c;
+  /* An exact full name (either order) always wins — even when another
+     answer lists that same text as an alias (typing "Sword Screw" must
+     score Sword Screw, not Gyro Shot, which also answers to it). */
+  for(i=0;i<prompt.answers.length;i++){
+    var full = norm(prompt.answers[i].name);
+    if(input===full || input===full.split(" ").reverse().join(" ")) return prompt.answers[i];
+  }
   var cands = [];
   prompt.answers.forEach(function(ans){
     var set = [ans.name].concat(ans.aliases).map(norm);
     set.push(norm(ans.name).split(" ").reverse().join(" "));
     set.forEach(function(c){ cands.push({ans:ans, cand:c}); });
   });
-  var i, c;
-  for(i=0;i<cands.length;i++){ if(input===cands[i].cand) return cands[i].ans; }
-  /* unique first/last-name match */
+  /* Exact alias match only when it points at ONE answer. Shared shorthand
+     ("itoshi" for Rin/Sae, "wanima" for the twins, "shot", "high", "u")
+     is ambiguous and must not unlock Confirm as whichever answer happens
+     to be listed first — the player has to be more specific. */
   var hits = {};
   for(i=0;i<cands.length;i++){
-    c = cands[i].cand;
-    if(c.indexOf(" ")===-1 && input===c) hits[cands[i].ans.name]=cands[i].ans;
+    if(input===cands[i].cand) hits[cands[i].ans.name]=cands[i].ans;
   }
-  var keys = Object.keys(hits); if(keys.length===1) return hits[keys[0]];
+  var keys = Object.keys(hits);
+  if(keys.length===1) return hits[keys[0]];
+  if(keys.length>1) return null;
   /* small typo tolerance on long answers */
   var best=null, bestD=99, tie=false;
   for(i=0;i<cands.length;i++){
@@ -4634,6 +4644,18 @@ function matchAnswer(prompt, raw){
     else if(d<=tol && d===bestD && best && cands[i].ans!==best){ tie=true; }
   }
   return tie ? null : best;
+}
+/* Names an exact shorthand could mean, when it means more than one answer
+   on this board — used only to explain why Confirm stayed locked. */
+function ambiguousMatches(prompt, raw){
+  var input = norm(raw); if(!input || !prompt) return [];
+  var names = {};
+  prompt.answers.forEach(function(ans){
+    if(input===norm(ans.name)) return;
+    ans.aliases.forEach(function(al){ if(input===norm(al)) names[ans.name]=true; });
+  });
+  var keys = Object.keys(names);
+  return keys.length>1 ? keys : [];
 }
 var lastValidKey = "";
 function validateAnswer(){
@@ -4646,6 +4668,7 @@ function validateAnswer(){
     if(raw.trim()){
       var ans = matchAnswer(p, raw);
       if(ans){ ok = true; cls = "valid-hint ok"; msg = "\u2713 Recognized \u2014 " + ans.name + " is on the board for this prompt. Confirm to lock it in."; }
+      else if(ambiguousMatches(p, raw).length){ cls = "valid-hint bad"; msg = "That matches more than one answer on this board \u2014 be more specific (add a first name) and Confirm will unlock. The clock keeps running."; }
       else { cls = "valid-hint bad"; msg = "Not a recognized answer for this prompt \u2014 check spelling. Confirm stays locked and the clock keeps running."; }
     }
   }
@@ -6203,6 +6226,9 @@ function tgValidate(){
         var fills = meter + pts >= TG_METER_GOAL;
         msg = "\u2713 Recognized \u2014 " + ans.name + " (" + TIERS[ans.tier].name + ", +" + pts + " pts \u2192 meter " + (fills ? (meter + pts - TG_METER_GOAL) + "/" + TG_METER_GOAL : (meter + pts) + "/" + TG_METER_GOAL) + ")" + (fills ? (tgHeartsOf(me) < TG_MAX_HEARTS ? " \u2014 fills the meter, +1 heart \u2665" : " \u2014 fills the meter, hearts already at the " + TG_MAX_HEARTS + " cap") : "") + ". Lock it in to pass the ball!";
       }
+    } else if(ambiguousMatches(prompt, raw).length) {
+      cls = "valid-hint bad";
+      msg = "That matches more than one answer in this category \u2014 be more specific (add a first name). You keep holding the ball while the fuse burns.";
     } else {
       cls = "valid-hint bad";
       msg = "Not a recognized answer for this category \u2014 rejected, you keep holding the ball while the fuse burns. Check spelling.";
