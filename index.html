@@ -340,6 +340,48 @@
   .share-status{margin-top:12px !important;color:var(--gold) !important;min-height:24px;font-weight:700}
   .share-fallback{width:100%;margin-top:12px;font-size:15px;line-height:1.5;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:rgba(3,10,26,.8);color:var(--ink);resize:vertical}
   .btn-ghost{background:rgba(8,22,48,.7);color:var(--cyan);margin-left:10px}
+
+  /* ---------- daily top-% comparison ---------- */
+  .daily-compare{margin-top:20px;border:1px solid rgba(255,210,63,.55);border-radius:20px;background:linear-gradient(180deg,rgba(255,210,63,.12),rgba(6,16,38,.72) 62%);padding:22px;text-align:center}
+  .daily-compare .dc-kicker{margin:0 0 6px;font-size:11.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .daily-compare .dc-headline{font-family:var(--display);font-weight:700;font-style:italic;font-size:clamp(30px,5vw,44px);line-height:1.02;margin:0;color:#fff;text-transform:uppercase}
+  .daily-compare .dc-headline .dc-pct{color:var(--gold);white-space:nowrap}
+  .daily-compare .dc-sub{margin:9px auto 0;color:var(--muted);font-size:15.5px;line-height:1.55;max-width:620px}
+  .daily-compare .dc-sub b{color:#fff}
+  .dc-table{width:100%;border-collapse:collapse;margin-top:16px;text-align:left;font-variant-numeric:tabular-nums}
+  .dc-table th{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);padding:8px 10px;border-bottom:1px solid var(--line)}
+  .dc-table td{padding:10px;border-bottom:1px solid rgba(122,172,255,.12);color:var(--muted);font-size:15.5px;vertical-align:middle}
+  .dc-table tr:last-child td{border-bottom:none}
+  .dc-table .dc-band{font-family:var(--display);font-weight:700;font-style:italic;font-size:20px;color:#fff;white-space:nowrap}
+  .dc-table .dc-count{text-align:right;white-space:nowrap}
+  .dc-table th.dc-count{text-align:right}
+  .dc-share{display:flex;align-items:center;gap:10px;min-width:0}
+  .dc-bar{flex:1 1 60px;height:10px;border-radius:999px;background:rgba(122,172,255,.16);overflow:hidden}
+  .dc-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+  .dc-share b{color:#fff;white-space:nowrap;min-width:52px;text-align:right}
+  .dc-table tr.dc-mine td{background:linear-gradient(90deg,rgba(255,210,63,.22),rgba(53,211,255,.14));color:#fff}
+  .dc-table tr.dc-mine td:first-child{border-radius:12px 0 0 12px;box-shadow:inset 3px 0 0 var(--gold)}
+  .dc-table tr.dc-mine td:last-child{border-radius:0 12px 12px 0}
+  .dc-table tr.dc-mine .dc-bar i{background:linear-gradient(90deg,#ffb03a,var(--gold))}
+  .dc-you{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--gold);color:#3a2a00;font-family:var(--body);font-style:normal;font-size:11px;font-weight:800;letter-spacing:.12em;vertical-align:middle}
+  .daily-compare .dc-note{margin:14px auto 0;color:var(--gold);font-size:14.5px;font-weight:600;line-height:1.55;max-width:620px}
+  .daily-compare .dc-note.ok{color:var(--good)}
+  .daily-compare .dc-retry{margin-top:14px}
+  .mode-card .daily-compare{margin:2px 0 14px;padding:16px 14px;border-radius:16px;text-align:left}
+  .mode-card .daily-compare .dc-headline{font-size:26px}
+  .mode-card .daily-compare .dc-sub{font-size:14px;margin-left:0}
+  .mode-card .daily-compare .dc-note{font-size:13.5px;margin-left:0}
+  .mode-card .dc-table th,.mode-card .dc-table td{padding:8px 6px;font-size:14px}
+  .mode-card .dc-table .dc-band{font-size:17px}
+  .mode-card .dc-share{gap:7px}
+  .mode-card .dc-share b{min-width:46px}
+  @media (max-width:480px){
+    .daily-compare{padding:18px 14px}
+    .dc-table th,.dc-table td{padding:9px 6px;font-size:14.5px}
+    .dc-table .dc-band{font-size:18px}
+    .dc-share{gap:7px}
+    .dc-share b{min-width:46px}
+  }
   @media (max-width:640px){ .btn-ghost{margin-left:0;margin-top:10px} }
 
   /* ---------- personal best / streaks / stats ---------- */
@@ -687,7 +729,7 @@
         <div class="auth-copy">
           <p class="auth-kicker">Optional account</p>
           <h4>Save your streak &amp; name</h4>
-          <p>Sign in with Google to keep your Daily streak, best score, display name and Tag Game icon across devices. Guest play works exactly as before &mdash; no account needed.</p>
+          <p>Sign in with Google to keep your Daily streak, best score, display name and Tag Game icon across devices, and to be counted in today&rsquo;s top-% Egoist table. Guest play works exactly as before &mdash; no account needed.</p>
         </div>
         <button class="btn auth-google-btn" id="authSignIn" type="button">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
@@ -722,8 +764,9 @@
         <div class="mode-kicker">★ Daily Dive</div>
         <h4>Same 7 prompts for everyone today</h4>
         <p><b id="dailyDateLabel">Today&rsquo;s dive</b></p>
-        <p>One set of 7 prompts, seeded by today&rsquo;s date &mdash; the same set for everyone, everywhere. One scored run per day &mdash; finish it, then share your squares.</p>
+        <p>One set of 7 prompts, seeded by today&rsquo;s date &mdash; the same set for everyone, everywhere. One scored run per day &mdash; finish it to see what top % of Egoists you scored in today, then share your squares.</p>
         <p class="daily-status" id="dailyStatus" aria-live="polite"></p>
+        <div class="daily-compare hidden" id="dailyCompareHome" aria-live="polite"></div>
         <button class="btn btn-primary btn-big" id="btnDaily" type="button">Play Daily Dive</button>
         <button class="btn btn-ghost hidden" id="btnDailyResult" type="button" style="margin-left:0;margin-top:10px">View today&rsquo;s result</button>
       </div>
@@ -894,6 +937,7 @@
       <p id="finalKick" style="color:var(--ink);font-size:16px"></p>
       <div class="pb-callout hidden" id="pbCallout" aria-live="polite">&#11088; New personal best!</div>
     </div>
+    <div class="daily-compare hidden" id="dailyCompareBox" aria-live="polite"></div>
     <div class="share-box hidden" id="dailyShareBox">
       <h3>Share today&rsquo;s Daily Dive</h3>
       <p id="shareDateLine"></p>
@@ -4855,6 +4899,7 @@ function refreshDailyUI(){
     if(status) status.textContent = "";
     if(viewBtn) viewBtn.classList.add("hidden");
   }
+  maybeDailyComparison();
 }
 function squareForResult(res){
   if(!res || !res.ans) return "\u2B1B";
@@ -5250,6 +5295,10 @@ function endDive(){
     dailyRecord.results = state.results.slice();
     dailyRecord.displayDate = state.displayDate || dailyDisplayDate();
     saveDailyRecord();
+    /* Top-% table: signed in, this saves today's score to the table
+       then reads the percentile; as a guest it only reads. Force a
+       fresh read so a result view shows the latest counted players. */
+    loadDailyComparison(dailyRecord.dateKey, dailyRecord.score, true);
     if(shareBox){
       shareBox.classList.remove("hidden");
       var dl = $("shareDateLine"); if(dl) dl.textContent = "Daily Dive · " + dailyRecord.displayDate;
@@ -5532,6 +5581,237 @@ function authSyncAfterRun(mode, score, dateKey){
   var next = authMergedProfile(authProfile, { mode: mode, score: score, dateKey: dateKey });
   authPersistProfile(next, mode === "daily" ? "Daily Dive saved to your account — streak updated." : "Saved to your account.");
 }
+
+/* ================= Daily top-% comparison =================
+   Finishing the Daily Dive compares today's score with every signed-in
+   Egoist counted today (public.daily_scores + the daily_percentile RPC,
+   which only ever returns counts and percentages). A signed-in player's
+   score is saved first — one row per player per day, so replays,
+   result views and signing in after a guest finish can never double
+   count. Guests are never inserted: they see where their score would
+   land against today's counted players, with a sign-in note. Any
+   failure, or a day with 0–1 counted players, degrades to a plain
+   message instead of a made-up percentage, and never blocks the game. */
+var dailyCompareState = { key:null, dateKey:null, score:0, status:"idle", html:"", request:0 };
+var dailyCompareCounted = {}; /* "date|score" counted this session, so signing out keeps the honest math */
+var DAILY_BANDS = [
+  { label:"0–199",   key:"band_0_199",   min:0,   max:199 },
+  { label:"200–399", key:"band_200_399", min:200, max:399 },
+  { label:"400–549", key:"band_400_549", min:400, max:549 },
+  { label:"550–699", key:"band_550_699", min:550, max:699 },
+  { label:"700",     key:"band_700",     min:700, max:Infinity }
+];
+function dailyCompareBandIndex(score){
+  for(var i=0;i<DAILY_BANDS.length;i++) if(score >= DAILY_BANDS[i].min && score <= DAILY_BANDS[i].max) return i;
+  return 0;
+}
+function dailyCompareFmtPct(v){
+  if(!isFinite(v) || v <= 0) return "0%";
+  if(v < 0.05) return "&lt;0.1%";
+  var r = Math.round(v * 10) / 10;
+  return (r % 1 === 0 ? String(Math.round(r)) : r.toFixed(1)) + "%";
+}
+function dailyCompareNoteHTML(note){
+  if(note === "guest") return "<p class='dc-note'>Sign in with Google to be counted in today&rsquo;s table &mdash; guests can see where their score would land, but only signed-in scores are counted.</p>";
+  if(note === "counted") return "<p class='dc-note ok'>Your Daily score is counted in today&rsquo;s table.</p>";
+  if(note === "alreadyCounted") return "<p class='dc-note ok'>Your score is already counted in today&rsquo;s table.</p>";
+  if(note === "saveFailed") return "<p class='dc-note'>We couldn&rsquo;t save your score to today&rsquo;s table just now, so this is measured against the Egoists counted so far.</p>" +
+    "<button class='btn btn-ghost dc-retry' type='button' data-dc-retry='1' style='margin-left:0'>Try again</button>";
+  return "";
+}
+/* Pure render of one daily_percentile row. `counted` means this score is
+   already one of total_players (signed in and saved); otherwise the
+   top-% is where the score would land if it joined the table, which
+   keeps a guest who beat nobody at top 100% instead of over 100%. */
+function dailyCompareHTML(row, score, counted, note){
+  score = Math.max(0, Math.min(700, authInt(score)));
+  var total = authInt(row && row.total_players);
+  var above = authInt(row && row.players_above);
+  var html = "<p class='dc-kicker'>Today&rsquo;s Egoists</p>";
+  if(total === 0){
+    html += "<p class='dc-headline'>You&rsquo;re the first Egoist to finish today</p>" +
+      "<p class='dc-sub'>Your <b>" + score + " pts</b> is in before anyone else is counted, so there&rsquo;s no percentage to beat yet. Check back later to see where you land.</p>";
+    return html + dailyCompareNoteHTML(note);
+  }
+  if(total === 1 && counted){
+    html += "<p class='dc-headline'>You&rsquo;re the first Egoist counted today</p>" +
+      "<p class='dc-sub'>Your <b>" + score + " pts</b> opens today&rsquo;s table &mdash; <b>1 Egoist</b> counted so far. Check back as more Egoists finish to see your top %.</p>";
+  } else if(total === 1){
+    html += "<p class='dc-headline'>1 Egoist counted so far today</p>" +
+      "<p class='dc-sub'>Your <b>" + score + " pts</b> is measured against the one signed-in Egoist counted so far &mdash; too early for a meaningful top %.</p>";
+  } else {
+    var topPct;
+    if(counted){
+      topPct = Number(row.top_percent);
+      if(!isFinite(topPct) || topPct <= 0) topPct = 100 * (above + 1) / total;
+    } else {
+      topPct = 100 * (above + 1) / (total + 1);
+    }
+    topPct = Math.max(0, Math.min(100, topPct));
+    html += "<p class='dc-headline'>You scored in the top <span class='dc-pct'>" + dailyCompareFmtPct(topPct) + "</span> of Egoists today</p>" +
+      "<p class='dc-sub'>Your <b>" + score + " pts</b> against <b>" + total.toLocaleString() + " Egoists</b> counted today" +
+      (above === 0 ? " &mdash; nobody scored higher." : " &mdash; only <b>" + above.toLocaleString() + "</b> scored higher.") + "</p>";
+  }
+  var mine = dailyCompareBandIndex(score);
+  html += "<table class='dc-table'><thead><tr><th scope='col'>Score</th><th scope='col'>Share of today</th><th scope='col' class='dc-count'>Players</th></tr></thead><tbody>";
+  DAILY_BANDS.forEach(function(band, i){
+    var count = authInt(row[band.key]);
+    var pct = total ? 100 * count / total : 0;
+    html += "<tr" + (i === mine ? " class='dc-mine'" : "") + ">" +
+      "<td class='dc-band'>" + band.label + (i === mine ? "<span class='dc-you'>YOU</span>" : "") + "</td>" +
+      "<td><div class='dc-share'><span class='dc-bar'><i style='width:" + Math.max(0, Math.min(100, pct)).toFixed(1) + "%'></i></span><b>" + dailyCompareFmtPct(pct) + "</b></div></td>" +
+      "<td class='dc-count'>" + count.toLocaleString() + "</td></tr>";
+  });
+  html += "</tbody></table>";
+  return html + dailyCompareNoteHTML(note);
+}
+function dailyCompareLoadingHTML(score){
+  return "<p class='dc-kicker'>Today&rsquo;s Egoists</p>" +
+    "<p class='dc-headline'>Checking today&rsquo;s table&hellip;</p>" +
+    "<p class='dc-sub'>Measuring your <b>" + score + " pts</b> against every Egoist counted today.</p>";
+}
+function dailyCompareErrorHTML(score){
+  return "<p class='dc-kicker'>Today&rsquo;s Egoists</p>" +
+    "<p class='dc-headline'>Today&rsquo;s table couldn&rsquo;t load</p>" +
+    "<p class='dc-sub'>Your <b>" + score + " pts</b> is saved as usual &mdash; the comparison with today&rsquo;s Egoists just isn&rsquo;t available right now, so no percentage is guessed.</p>" +
+    "<button class='btn btn-ghost dc-retry' type='button' data-dc-retry='1' style='margin-left:0'>Try again</button>";
+}
+function renderDailyCompare(){
+  var home = $("dailyCompareHome"), box = $("dailyCompareBox");
+  var showHome = dailyDoneToday() && dailyCompareState.dateKey === dailyDateKey() && !!dailyCompareState.html;
+  if(home){ home.innerHTML = dailyCompareState.html; home.classList.toggle("hidden", !showHome); }
+  var endScr = $("scrEnd");
+  var showBox = state.mode === "daily" && endScr && !endScr.classList.contains("hidden") &&
+    dailyCompareState.dateKey === (state.dateKey || dailyDateKey()) && !!dailyCompareState.html;
+  if(box){ box.innerHTML = dailyCompareState.html; box.classList.toggle("hidden", !showBox); }
+}
+function dailyCompareTimeout(promise, ms){
+  return Promise.race([promise, new Promise(function(resolve, reject){
+    setTimeout(function(){ reject(new Error("daily-compare-timeout")); }, ms);
+  })]);
+}
+/* Save today's score as the player's one daily_scores row. This is an
+   insert, not an upsert, on purpose: the table's RLS allows insert and
+   update of your own row but has no SELECT policy, and Postgres checks
+   SELECT policies for INSERT ... ON CONFLICT, so a literal upsert would
+   be rejected even for a brand-new row. Inserting and treating the
+   duplicate-key reply as "already counted" lands the same single row —
+   the first score of the day stands, and nothing can double count.
+   A local flag remembers a counted score so later home loads don't
+   repeat the insert just to be told it's a duplicate.
+   Returns "saved", "already", or false. */
+var DAILY_COUNTED_KEY = "blom_daily_counted_v1";
+function dailyCompareCountedFlag(dateKey, score){
+  var parts = String(storeGet(DAILY_COUNTED_KEY) || "").split("|");
+  return (parts.length === 3 && parts[1] === dateKey && parts[2] === String(score)) ? parts[0] : null;
+}
+function dailyScoreSave(dateKey, score){
+  if(!authUser) return Promise.resolve(false);
+  var userId = authUser.id;
+  if(dailyCompareCountedFlag(dateKey, score) === userId) return Promise.resolve("already");
+  return dailyCompareTimeout(authLoadClient(), 12000).then(function(client){
+    return dailyCompareTimeout(
+      client.from("daily_scores").insert({ user_id:userId, daily_date:dateKey, score:score }),
+      10000);
+  }).then(function(res){
+    if(!res.error || res.error.code === "23505" || res.status === 409){
+      storeSet(DAILY_COUNTED_KEY, userId + "|" + dateKey + "|" + score);
+      return res.error ? "already" : "saved";
+    }
+    return false;
+  }).catch(function(){ return false; });
+}
+function dailyPercentileFetch(dateKey, score){
+  /* Direct REST fallback if the Supabase library itself cannot load;
+     the RPC is granted to anon, and only returns counts/percentages. */
+  if(typeof fetch !== "function") return Promise.reject(new Error("no-fetch"));
+  return dailyCompareTimeout(fetch(SUPABASE_URL + "/rest/v1/rpc/daily_percentile", {
+    method:"POST",
+    headers:{ "apikey":SUPABASE_PUBLISHABLE_KEY, "Authorization":"Bearer " + SUPABASE_PUBLISHABLE_KEY, "Content-Type":"application/json" },
+    body:JSON.stringify({ my_date:dateKey, my_score:score })
+  }), 10000).then(function(res){
+    if(!res.ok) throw new Error("daily-percentile-" + res.status);
+    return res.json();
+  }).then(function(data){
+    var row = Array.isArray(data) ? data[0] : data;
+    if(!row) throw new Error("daily-percentile-empty");
+    return row;
+  });
+}
+function dailyPercentileRPC(dateKey, score){
+  return dailyCompareTimeout(authLoadClient(), 12000).then(function(client){
+    return dailyCompareTimeout(client.rpc("daily_percentile", { my_date:dateKey, my_score:score }), 10000);
+  }).then(function(res){
+    if(res.error) throw res.error;
+    var row = Array.isArray(res.data) ? res.data[0] : res.data;
+    if(!row) throw new Error("daily-percentile-empty");
+    return row;
+  }).catch(function(){
+    return dailyPercentileFetch(dateKey, score);
+  });
+}
+function dailyCompareIdentity(){
+  if(authUser) return "user:" + authUser.id;
+  return authState === "loading" ? "loading" : "guest";
+}
+/* Load (or, with force, reload) the comparison for one Daily score.
+   Signed in: save the score to today's table first, then ask for the
+   percentile. Guest: ask only, never insert. While sign-in is still
+   resolving, wait — authRender re-runs this once the session is known,
+   so a signed-in player is never briefly treated as a guest. */
+function loadDailyComparison(dateKey, score, force){
+  dateKey = authDateOrNull(dateKey) || dailyDateKey();
+  score = Math.max(0, Math.min(700, authInt(score)));
+  var key = dateKey + "|" + score + "|" + dailyCompareIdentity();
+  if(!force && dailyCompareState.key === key && dailyCompareState.status !== "idle") { renderDailyCompare(); return; }
+  dailyCompareState.key = key;
+  dailyCompareState.dateKey = dateKey;
+  dailyCompareState.score = score;
+  var request = ++dailyCompareState.request;
+  dailyCompareState.status = "loading";
+  dailyCompareState.html = dailyCompareLoadingHTML(score);
+  renderDailyCompare();
+  if(authState === "loading" && !authUser) return; /* re-run on auth resolve */
+  var countedKey = dateKey + "|" + score;
+  var wasCounted = !!dailyCompareCounted[countedKey] || !!dailyCompareCountedFlag(dateKey, score);
+  var signedIn = !!authUser;
+  var saveStep = signedIn ? dailyScoreSave(dateKey, score) : Promise.resolve(false);
+  saveStep.then(function(saved){
+    if(request !== dailyCompareState.request) return null;
+    if(saved) dailyCompareCounted[countedKey] = true;
+    return dailyPercentileRPC(dateKey, score).then(function(row){
+      if(request !== dailyCompareState.request) return;
+      var counted = !!saved || wasCounted;
+      var note = saved === "saved" ? "counted"
+        : (saved === "already" || wasCounted) ? "alreadyCounted"
+        : (signedIn ? "saveFailed" : "guest");
+      dailyCompareState.status = "ready";
+      dailyCompareState.html = dailyCompareHTML(row, score, counted, note);
+      renderDailyCompare();
+    });
+  }).catch(function(){
+    if(request !== dailyCompareState.request) return;
+    dailyCompareState.status = "error";
+    dailyCompareState.html = dailyCompareErrorHTML(score);
+    renderDailyCompare();
+  });
+}
+/* Home/result refresh hook: if today's Daily is done on this device,
+   make sure its comparison is loaded for whoever is signed in now.
+   Keyed by date+score+identity, so repeat calls are no-ops, while
+   signing in after a guest finish (or out again) reloads it counted. */
+function maybeDailyComparison(){
+  if(dailyDoneToday()){
+    loadDailyComparison(dailyRecord.dateKey, dailyRecord.score, false);
+  } else {
+    renderDailyCompare();
+  }
+}
+document.addEventListener("click", function(e){
+  var t = e.target;
+  var btn = t && t.closest ? t.closest("[data-dc-retry]") : null;
+  if(btn && dailyCompareState.dateKey) loadDailyComparison(dailyCompareState.dateKey, dailyCompareState.score, true);
+});
 function authSaveIdentity(name, icon, successMsg){
   if(!authUser || !authProfile || !authClient) return;
   var clean = tgCleanName(name) || authProfile.display_name;
