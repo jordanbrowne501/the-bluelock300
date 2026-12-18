@@ -354,6 +354,40 @@
   .stats-box{margin-top:20px;border:1px solid var(--line);border-radius:20px;background:rgba(8,22,48,.5);padding:22px}
   .stats-box .stats-grid{margin-bottom:0}
 
+  /* ---------- optional Google account (Supabase) ---------- */
+  .auth-box{border:1px solid rgba(122,200,255,.42);border-radius:20px;background:linear-gradient(135deg,rgba(36,112,255,.16),rgba(5,13,30,.72) 58%);padding:20px 22px;margin:4px 0 16px;text-align:left}
+  .auth-signed-out{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .auth-copy{flex:1 1 320px}
+  .auth-kicker{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);margin:0 0 5px}
+  .auth-copy h4,.auth-main h4{font-family:var(--display);font-weight:700;font-style:italic;font-size:29px;line-height:1.02;margin:0;color:#fff;text-transform:uppercase}
+  .auth-copy p:last-child{margin:7px 0 0;color:var(--muted);font-size:15px;line-height:1.55}
+  .auth-google-btn{display:inline-flex;align-items:center;justify-content:center;gap:11px;background:#fff;border-color:#fff;color:#1f1f1f;font-family:var(--body);font-style:normal;font-weight:700;font-size:16.5px;letter-spacing:0;text-transform:none;padding:13px 20px;box-shadow:0 12px 28px rgba(0,0,0,.32)}
+  .auth-google-btn:hover:not(:disabled){filter:brightness(.97)}
+  .auth-google-btn svg{width:20px;height:20px;flex:none}
+  .auth-signed-in{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .auth-icon{width:76px;height:76px;object-fit:cover;object-position:center;border:2px solid #fff;border-radius:19px;background:#fff;box-shadow:0 0 0 3px rgba(53,211,255,.55),0 16px 34px rgba(0,0,0,.42);flex:none}
+  .auth-main{flex:1 1 420px;min-width:0}
+  .auth-stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+  .auth-stat{border:1px solid var(--line);border-radius:13px;background:rgba(3,10,26,.58);padding:9px 13px;color:var(--muted);font-size:13.5px;line-height:1.35}
+  .auth-stat b{display:block;font-family:var(--display);font-weight:700;font-style:italic;font-size:23px;line-height:1.05;color:#fff}
+  .auth-edit{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:15px}
+  .auth-edit label{flex:1 1 220px}
+  .auth-edit label span{display:block;font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--faint);text-transform:uppercase;margin-bottom:7px}
+  .auth-edit input{width:100%;font-size:17px;font-weight:600;padding:12px 15px;border:1px solid var(--line);border-radius:13px;background:rgba(3,10,26,.78);color:var(--ink);min-height:52px}
+  .auth-edit input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(53,211,255,.18)}
+  .auth-edit .btn{font-size:18px;padding:14px 18px}
+  .auth-status{min-height:23px;margin:12px 0 0;color:var(--gold);font-size:14.5px;font-weight:600;line-height:1.45}
+  .auth-status:empty{min-height:0;margin-top:0}
+  .auth-status.ok{color:var(--good)}
+  .auth-status.bad{color:var(--bad)}
+  .tg-account-note{border:1px solid rgba(61,220,132,.45);border-radius:14px;background:rgba(61,220,132,.09);color:#d9ffea;padding:12px 15px;margin:14px 0 0;font-size:14.5px;line-height:1.5}
+  @media (max-width:640px){
+    .auth-box{padding:18px 16px}
+    .auth-google-btn{width:100%}
+    .auth-icon{width:62px;height:62px;border-radius:16px}
+    .auth-edit .btn{flex:1 1 150px}
+  }
+
   /* ---------- Tag Game (online multiplayer) ---------- */
   .tg-how{border:1px solid var(--line);border-radius:16px;background:rgba(8,22,48,.5);padding:4px 18px;margin-top:2px}
   .tg-how summary{cursor:pointer;list-style:none;font-family:var(--display);font-weight:700;font-style:italic;font-size:22px;text-transform:uppercase;letter-spacing:.03em;color:var(--cyan);padding:12px 0;min-height:44px;display:flex;align-items:center;gap:10px}
@@ -648,6 +682,41 @@
   <!-- ============ START ============ -->
   <section id="scrStart" class="panel">
     <h3 class="sec">Choose your dive</h3>
+    <div class="auth-box" id="authBox">
+      <div class="auth-signed-out" id="authSignedOut">
+        <div class="auth-copy">
+          <p class="auth-kicker">Optional account</p>
+          <h4>Save your streak &amp; name</h4>
+          <p>Sign in with Google to keep your Daily streak, best score, display name and Tag Game icon across devices. Guest play works exactly as before &mdash; no account needed.</p>
+        </div>
+        <button class="btn auth-google-btn" id="authSignIn" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+          <span>Sign in with Google</span>
+        </button>
+      </div>
+      <div class="auth-signed-in hidden" id="authSignedIn">
+        <img class="auth-icon" id="authIconPreview" src="data:image/webp;base64,UklGRpwEAABXRUJQVlA4IJAEAACQHACdASpSAFcAPnk2lUckoyIhKrasqJAPCWkAEhIaXfrP69nFfXSPl5w8W3+idKOnUg4DOrH7lK9iO+P9CUmFVN07GII4I0spnksrd7/F3oXYyqALMxR36StoiNyaerSVCzXMi+7EpkO4KuU+FGfczouZRITmSgfdTrYypmFIU6bLO56fsNwmMPhNFqwUI1ZDMguG0nRTKSSjMa5Cv3bqp26w/X7B/3bsEOuP0boE+EA6do+DvBwCXmBmGvTN8R8uOzVYbYHf7nxOt0/53emxGqYJa7A9ISCv4Eewl4/9ReUmqb/+CRsK1ED2zAAA/v7MnhIP/hr/0ISGNPPcD/FkbDHxd8R8uopqNNK0KPtBskRU4sUMwr7gNqezi8Y1uBS6ZvoxOEIjeKVS85cdsyYWr35ijqYR0P8nTGLr8Da7/YU+PeVUA1wiiyepmoV4CvJfJwCSYk1OM6lMiX1x18gVhWpLPkJoA/PqDXS98fGPNs3uucv7NQTSVRA1QhS5qoCVFbGX8DSerFvMGLj5dbcZSYtW6SZmXgejqJ09oHKlsf60HLC3I/tJDTXphrL/DsAwyvMendGohexjTZdytf6Svg64izdR6zKUok8m7T22nfQ0vq9bgQ9RW+wTyRux7w23AvrfNkNLl8VSVGLOjvnAqBhHPLIWmycKvsJZZ3oIQHX9PRZ5/ic46sSAjTtrhSW5z+76xIRpHZvsGH3oIxs5OAnXVvSLwjYMp1sVKh6K56xX6VT9gZVpkXUrCogMOhQiPQ0DQEdS1NealxiqELmcJVIUaSLibq39LfXRb8HxHC0I+Mmr1i0XnU9aquQhoyNBJCQH/dxWfneIvZdMD2rH+PAdMPBN9H9QkLREMsnBebCWdGk211qbwdE7sXMXduNYQt5XInJV1j+xDKwdY0h33sWvoFCcW68KsuUCpCnW+hZGzbfJMP2Xn3aVWv1VgYENopyX3xMPcv3i2O6WBJriZB5//eoBfrgx/zXHCvsXaILNyT/aMPvVWkpAGMN8ovPfCvNxGTjkn3jLnmKTyi9CwJoMbTpxoSg3kUIBhXyC7Mu0zdYlTaL8mr8mHhbqSV+x8NP6njd4GJrPyR6RFSG1vu+ArfjelGlMfAEHhyKNAdVEAph8n6IV1lORM4du/AYHTK3aYRL+FUR2X/zny5F2cxQAcrjTG3/lBvBzVMW448pFBeahjY6l4l4a1y5Xsp6A00GVw4QZHKF8fLOWaZweRtTapJcXHR/I6dIFZ4OxPgdqohnI5tIzuyM9KxVbQZtSnZoxfkiylcstdj5Tb8jMn42/YKLfkr5muNyUyyMScN7k2gV56LdncXe3jKp9iU8JkdKNkaj/+jTdbY/6ktIIVnT4LEONwLzmBxYpJFogJFvMDSsCO+2AqEJbZQ2pa5QG1Oedg7vfRf85YV/7IIPLH0S/wyDO9KJisdmDvPY7H5b63qEmczG2t+QHme7NVp/vObEIAlg9ZTNfxTNyD8CA9CQVIFuwr4SwoghS+tbvXFKM/t0XmgPfDlYFOTXjJQdAVOlVBhOSndBLjtC6mAAA" alt="Your saved Tag Game icon" />
+        <div class="auth-main">
+          <p class="auth-kicker">Signed in</p>
+          <h4 id="authDisplayName">Player</h4>
+          <div class="auth-stats" aria-label="Your saved record">
+            <span class="auth-stat">Daily streak<b id="authStreak">&mdash;</b></span>
+            <span class="auth-stat">Best streak<b id="authBestStreak">&mdash;</b></span>
+            <span class="auth-stat">Best score<b id="authBestScore">&mdash;</b></span>
+            <span class="auth-stat">Games played<b id="authGames">&mdash;</b></span>
+          </div>
+          <div class="auth-edit">
+            <label for="authName"><span>Saved display name</span>
+              <input id="authName" type="text" maxlength="16" placeholder="e.g. Jordan" autocomplete="off" autocapitalize="words" />
+            </label>
+            <button class="btn" id="authSaveProfile" type="button">Save name &amp; icon</button>
+            <button class="btn btn-ghost" id="authChooseIcon" type="button" style="margin-left:0">Choose Tag icon</button>
+            <button class="btn btn-ghost" id="authSignOut" type="button" style="margin-left:0">Sign out</button>
+          </div>
+        </div>
+      </div>
+      <p class="auth-status" id="authStatus" aria-live="polite"></p>
+    </div>
     <div class="mode-chooser">
       <div class="mode-card daily">
         <div class="mode-kicker">★ Daily Dive</div>
@@ -863,6 +932,7 @@
     <p class="tg-status" id="tgStatus" aria-live="polite"></p>
 
     <div id="tgHome">
+      <p class="tg-account-note hidden" id="tgAccountNote" aria-live="polite"></p>
       <label class="tg-field" for="tgName"><span>Your display name</span>
         <input id="tgName" type="text" maxlength="16" placeholder="e.g. Jordan" autocomplete="off" autocapitalize="words" />
       </label>
@@ -4573,17 +4643,21 @@ function recordRun(){
     if(stats.dailyDates.indexOf(dk)===-1){ stats.dailyDates.push(dk); stats.dailyDates.sort(); }
   }
   saveStats();
+  authSyncAfterRun(state.mode, state.score, state.mode === "daily" ? (state.dateKey || dailyDateKey()) : null);
 }
 function buildStatsHTML(){
-  if(!stats.totalRuns) return "<p class='stat-empty'>No runs yet — finish a dive and your best score, daily streak and rarest finds will live here, saved in this browser.</p>";
-  var streak = computeStreak();
-  var bestTitle = stats.bestTitle || (stats.bestScore ? rankFor(stats.bestScore)[0] : "—");
+  var account = (authUser && authProfile) ? authProfile : null;
+  var bestScore = Math.max(stats.bestScore || 0, account ? account.best_score : 0);
+  var totalRuns = Math.max(stats.totalRuns || 0, account ? account.games_played : 0);
+  if(!totalRuns) return "<p class='stat-empty'>No runs yet — finish a dive and your best score, daily streak and rarest finds will live here" + (authUser ? ", saved to your account." : ", saved in this browser.") + "</p>";
+  var streak = account ? Math.max(computeStreak(), authEffectiveStreak(account)) : computeStreak();
+  var bestTitle = (bestScore === (stats.bestScore || 0) && stats.bestTitle) ? stats.bestTitle : (bestScore ? rankFor(bestScore)[0] : "—");
   var rarestTxt = stats.rarest ? stats.rarest.name : "None yet";
   var rarestSub = stats.rarest ? (TIERS[stats.rarest.tier] ? TIERS[stats.rarest.tier].name : stats.rarest.tier) + " · " + stats.rarest.pts + " pts" : "Find a rarer answer";
   return ""+
-    "<div class='stat-chip'><span class='stat-lbl'>Personal best</span><b>"+stats.bestScore+" pts · "+(stats.bestScore*10).toLocaleString()+"m</b><small>Best title: "+esc(bestTitle)+"</small></div>"+
-    "<div class='stat-chip'><span class='stat-lbl'>Daily streak</span><b>"+streak+" day"+(streak===1?"":"s")+"</b><small>"+(dailyDoneToday() ? "Today's Daily Dive is in the bank" : "Play today's Daily Dive to keep it alive")+"</small></div>"+
-    "<div class='stat-chip'><span class='stat-lbl'>Total runs</span><b>"+stats.totalRuns+"</b><small>Completed dives, all modes</small></div>"+
+    "<div class='stat-chip'><span class='stat-lbl'>Personal best</span><b>"+bestScore+" pts · "+(bestScore*10).toLocaleString()+"m</b><small>Best title: "+esc(bestTitle)+"</small></div>"+
+    "<div class='stat-chip'><span class='stat-lbl'>Daily streak</span><b>"+streak+" day"+(streak===1?"":"s")+"</b><small>"+((dailyDoneToday() || authAccountDailyDone()) ? "Today's Daily Dive is in the bank" : "Play today's Daily Dive to keep it alive")+"</small></div>"+
+    "<div class='stat-chip'><span class='stat-lbl'>Total runs</span><b>"+totalRuns+"</b><small>Completed dives, all modes</small></div>"+
     "<div class='stat-chip'><span class='stat-lbl'>Egoist answers</span><b>"+stats.egoistFound+" found</b><small>100 pts each — the rarest tier</small></div>"+
     "<div class='stat-chip'><span class='stat-lbl'>World Class answers</span><b>"+stats.worldClassFound+" found</b><small>85 pts each — deep manga knowledge</small></div>"+
     "<div class='stat-chip'><span class='stat-lbl'>Rarest answer found</span><b>"+esc(rarestTxt)+"</b><small>"+esc(rarestSub)+"</small></div>";
@@ -4770,6 +4844,11 @@ function refreshDailyUI(){
     btn.textContent = "Daily Dive complete ✓";
     if(status) status.textContent = "Done for today — " + dailyRecord.score + " pts · " + (dailyRecord.score*10).toLocaleString() + "m. Come back tomorrow for a new set of 7.";
     if(viewBtn) viewBtn.classList.remove("hidden");
+  } else if(authAccountDailyDone()){
+    btn.disabled = true;
+    btn.textContent = "Daily Dive complete ✓";
+    if(status) status.textContent = "Done for today on your signed-in account. Come back tomorrow for a new set of 7.";
+    if(viewBtn) viewBtn.classList.add("hidden");
   } else {
     btn.disabled = false;
     btn.textContent = "Play Daily Dive";
@@ -5220,6 +5299,466 @@ function startDive(mode){
   window.scrollTo({top:0, behavior:"smooth"});
 }
 
+/* ================= Optional Google sign-in (Supabase Auth) =================
+   Guest play is untouched: this layer only adds an account strip on the
+   home screen and, while signed in, mirrors the player's Daily streak,
+   best score, games played, display name and Tag icon into their
+   public.profiles row. The publishable key below is the frontend-safe
+   key; row-level security keeps every player to their own profile.
+   If the Supabase library cannot load, the game stays fully playable
+   as a guest and the sign-in button offers a retry. */
+var SUPABASE_URL = "https://kqyawcfbuhywocrsfeha.supabase.co";
+var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_jkcenUjR-drK9WpfbliaYw_XXxgTYLd";
+var authClient = null;
+var authUser = null;
+var authProfile = null;
+var authState = "loading"; /* loading | signedOut | signedIn | unavailable */
+var authStatusMsg = "";
+var authStatusCls = "";
+var authLoadPromise = null;
+var authProfileLoadFor = null;
+var authGeneration = 0;
+var authPendingRun = null;
+var authWriteChain = Promise.resolve();
+var authApplyingProfile = false;
+var authBound = false;
+
+function authSetStatus(msg, cls){
+  authStatusMsg = msg || "";
+  authStatusCls = cls || "";
+  var el = $("authStatus");
+  if(el){ el.textContent = authStatusMsg; el.className = "auth-status" + (authStatusCls ? " " + authStatusCls : ""); }
+}
+function authInt(v){
+  var n = Math.floor(Number(v));
+  return isFinite(n) && n > 0 ? n : 0;
+}
+function authDateOrNull(v){
+  return (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : null;
+}
+function authYesterdayKey(){
+  return new Date(dateKeyToUTC(dailyDateKey()) - 86400000).toISOString().slice(0, 10);
+}
+/* A stored streak only counts as current if the last Daily was today or
+   yesterday; older than that, the streak is broken (best_streak keeps it). */
+function authEffectiveStreak(profile){
+  if(!profile || !profile.last_daily_date) return 0;
+  if(profile.last_daily_date !== dailyDateKey() && profile.last_daily_date !== authYesterdayKey()) return 0;
+  return Math.max(1, authInt(profile.daily_streak));
+}
+function authAccountDailyDone(){
+  return !!(authUser && authProfile && authProfile.last_daily_date === dailyDateKey());
+}
+function authLocalLastDaily(){
+  var last = null;
+  (stats.dailyDates || []).forEach(function(d){ if(authDateOrNull(d) && (!last || d > last)) last = d; });
+  if(dailyRecord.dateKey && dailyRecord.results.length === PROMPTS_PER_DIVE && (!last || dailyRecord.dateKey > last)) last = dailyRecord.dateKey;
+  return last;
+}
+function authLocalBestStreak(){
+  var dates = (stats.dailyDates || []).filter(function(d){ return !!authDateOrNull(d); }).slice().sort();
+  var best = 0, run = 0, prev = null;
+  dates.forEach(function(d){
+    if(d === prev) return;
+    run = (prev && dateKeyToUTC(d) - dateKeyToUTC(prev) === 86400000) ? run + 1 : 1;
+    if(run > best) best = run;
+    prev = d;
+  });
+  return best;
+}
+function authGoogleName(user){
+  var meta = (user && user.user_metadata) || {};
+  var raw = meta.full_name || meta.name || (user && user.email ? String(user.email).split("@")[0] : "");
+  return tgCleanName(raw);
+}
+function authNormalizeProfile(row, user){
+  row = row || {};
+  return {
+    id: (user && user.id) || row.id,
+    display_name: tgCleanName(row.display_name) || null,
+    icon_index: (row.icon_index === null || row.icon_index === undefined) ? null : tgValidIcon(row.icon_index),
+    daily_streak: authInt(row.daily_streak),
+    best_streak: authInt(row.best_streak),
+    last_daily_date: authDateOrNull(row.last_daily_date),
+    best_score: authInt(row.best_score),
+    games_played: authInt(row.games_played)
+  };
+}
+/* Merge the account row with this browser's local record so signing in
+   never loses a streak, a best score or a name: streaks and best score
+   take the max, games take the max (so repeat sign-ins cannot inflate
+   the count), and a Daily finished here today extends an account streak
+   that ran through yesterday instead of replacing it. */
+function authMergedProfile(profile, pendingRun){
+  var localLast = authLocalLastDaily();
+  var localStreak = computeStreak();
+  var profileLast = profile ? profile.last_daily_date : null;
+  var profileStreak = authEffectiveStreak(profile);
+  var mergedLast = profileLast && localLast ? (profileLast > localLast ? profileLast : localLast) : (profileLast || localLast);
+  var mergedStreak = 0;
+  if(mergedLast && (mergedLast === dailyDateKey() || mergedLast === authYesterdayKey())){
+    if(profileLast && localLast && profileLast !== localLast){
+      var laterIsLocal = localLast > profileLast;
+      var laterStreak = laterIsLocal ? localStreak : profileStreak;
+      var earlierStreak = laterIsLocal ? profileStreak : localStreak;
+      var gapDays = Math.abs(dateKeyToUTC(localLast) - dateKeyToUTC(profileLast)) / 86400000;
+      mergedStreak = laterStreak;
+      if(gapDays === 1) mergedStreak = Math.max(mergedStreak, earlierStreak + 1);
+    } else {
+      mergedStreak = Math.max(profileStreak, localStreak);
+    }
+    if(mergedStreak < 1) mergedStreak = 1;
+  }
+  var localName = tgCleanName(storeGet(TG_NAME_KEY)) || tgCleanName(($("tgName") || {}).value);
+  var games = Math.max(profile ? profile.games_played : 0, stats.totalRuns || 0);
+  if(pendingRun) games = Math.max((profile ? profile.games_played : 0) + 1, stats.totalRuns || 0);
+  return {
+    id: authUser ? authUser.id : (profile && profile.id),
+    display_name: (profile && profile.display_name) || localName || authGoogleName(authUser) || "Player",
+    icon_index: (profile && profile.icon_index !== null && profile.icon_index !== undefined) ? tgValidIcon(profile.icon_index) : tgValidIcon(tg.myIcon),
+    daily_streak: mergedStreak,
+    best_streak: Math.max(profile ? profile.best_streak : 0, authLocalBestStreak(), mergedStreak),
+    last_daily_date: mergedLast,
+    best_score: Math.max(profile ? profile.best_score : 0, stats.bestScore || 0, pendingRun ? authInt(pendingRun.score) : 0),
+    games_played: games
+  };
+}
+function authProfilePayload(profile){
+  return {
+    id: profile.id,
+    display_name: profile.display_name,
+    icon_index: tgValidIcon(profile.icon_index),
+    daily_streak: authInt(profile.daily_streak),
+    best_streak: authInt(profile.best_streak),
+    last_daily_date: authDateOrNull(profile.last_daily_date),
+    best_score: authInt(profile.best_score),
+    games_played: authInt(profile.games_played),
+    updated_at: new Date().toISOString()
+  };
+}
+function authSameProfile(a, b){
+  if(!a || !b) return false;
+  return a.display_name === b.display_name &&
+    tgValidIcon(a.icon_index) === tgValidIcon(b.icon_index) &&
+    authInt(a.daily_streak) === authInt(b.daily_streak) &&
+    authInt(a.best_streak) === authInt(b.best_streak) &&
+    authDateOrNull(a.last_daily_date) === authDateOrNull(b.last_daily_date) &&
+    authInt(a.best_score) === authInt(b.best_score) &&
+    authInt(a.games_played) === authInt(b.games_played);
+}
+function authRender(){
+  var signedOut = $("authSignedOut"), signedIn = $("authSignedIn");
+  if(!signedOut || !signedIn) return;
+  var isIn = !!authUser;
+  signedOut.classList.toggle("hidden", isIn);
+  signedIn.classList.toggle("hidden", !isIn);
+  var signInBtn = $("authSignIn");
+  if(signInBtn) signInBtn.disabled = (authState === "loading");
+  if(isIn){
+    var name = (authProfile && authProfile.display_name) || authGoogleName(authUser) || "Player";
+    var nameEl = $("authDisplayName"); if(nameEl) nameEl.textContent = name;
+    var iconEl = $("authIconPreview");
+    if(iconEl) iconEl.src = tgIconSrc(authProfile && authProfile.icon_index !== null && authProfile.icon_index !== undefined ? authProfile.icon_index : tg.myIcon);
+    var streakEl = $("authStreak");
+    if(streakEl) streakEl.textContent = authProfile ? (authEffectiveStreak(authProfile) + " day" + (authEffectiveStreak(authProfile) === 1 ? "" : "s")) : "Loading…";
+    var bestStreakEl = $("authBestStreak");
+    if(bestStreakEl) bestStreakEl.textContent = authProfile ? (authProfile.best_streak + " day" + (authProfile.best_streak === 1 ? "" : "s")) : "—";
+    var bestEl = $("authBestScore");
+    if(bestEl) bestEl.textContent = authProfile ? (authProfile.best_score + " pts") : "—";
+    var gamesEl = $("authGames");
+    if(gamesEl) gamesEl.textContent = authProfile ? String(authProfile.games_played) : "—";
+    var nameInput = $("authName");
+    if(nameInput && document.activeElement !== nameInput) nameInput.value = name;
+    var saveBtn = $("authSaveProfile"); if(saveBtn) saveBtn.disabled = !authProfile;
+    var chooseBtn = $("authChooseIcon"); if(chooseBtn) chooseBtn.disabled = !authProfile;
+  }
+  var note = $("tgAccountNote");
+  if(note){
+    if(isIn && authProfile){
+      note.textContent = "Signed in as " + authProfile.display_name + " — your display name and icon here are saved to your account.";
+      note.classList.remove("hidden");
+    } else {
+      note.classList.add("hidden");
+    }
+  }
+  authSetStatus(authStatusMsg, authStatusCls);
+  refreshDailyUI();
+  renderStats();
+}
+function authPrefillTagIdentity(){
+  if(!authProfile) return;
+  authApplyingProfile = true;
+  try{
+    var nameInput = $("tgName");
+    if(nameInput && authProfile.display_name) nameInput.value = authProfile.display_name;
+    if(authProfile.display_name) storeSet(TG_NAME_KEY, authProfile.display_name);
+    tgSelectIcon(authProfile.icon_index);
+  } finally {
+    authApplyingProfile = false;
+  }
+}
+/* Writes are chained so a run sync and a name/icon save can never race
+   each other into overwriting the profile with stale values. */
+function authPersistProfile(next, successMsg){
+  authProfile = next;
+  authRender();
+  var payload = authProfilePayload(next);
+  authWriteChain = authWriteChain.then(function(){
+    if(!authClient || !authUser || authUser.id !== payload.id) return null;
+    return authClient.from("profiles").update(payload).eq("id", payload.id).select("*").single();
+  }).then(function(res){
+    if(!res) return;
+    if(res.error) throw res.error;
+    if(authUser && authUser.id === payload.id && res.data){
+      var saved = authNormalizeProfile(res.data, authUser);
+      if(authSameProfile(saved, authProfile)) authProfile = saved;
+    }
+    if(successMsg && authUser && authUser.id === payload.id) authSetStatus(successMsg, "ok");
+    authRender();
+  }).catch(function(){
+    if(authUser && authUser.id === payload.id){
+      authSetStatus("Couldn't save to your account just now — your record is still in this browser and will merge on your next sign-in.", "bad");
+      authRender();
+    }
+  });
+  return authWriteChain;
+}
+function authSyncAfterRun(mode, score, dateKey){
+  if(!authProfile && (authState === "loading" || authUser)){
+    authPendingRun = { mode: mode, score: score, dateKey: dateKey };
+    return;
+  }
+  if(!authUser || !authProfile || !authClient) return;
+  var next = authMergedProfile(authProfile, { mode: mode, score: score, dateKey: dateKey });
+  authPersistProfile(next, mode === "daily" ? "Daily Dive saved to your account — streak updated." : "Saved to your account.");
+}
+function authSaveIdentity(name, icon, successMsg){
+  if(!authUser || !authProfile || !authClient) return;
+  var clean = tgCleanName(name) || authProfile.display_name;
+  var next = Object.assign({}, authProfile, { display_name: clean, icon_index: tgValidIcon(icon) });
+  if(authSameProfile(next, authProfile)){ if(successMsg) authSetStatus(successMsg, "ok"); authRender(); return; }
+  authPersistProfile(next, successMsg || "Name and icon saved to your account.");
+}
+function authSaveIdentityFromTag(){
+  if(authApplyingProfile || !authUser || !authProfile) return;
+  var name = tgCleanName(($("tgName") || {}).value);
+  if(!name) return;
+  authSaveIdentity(name, tg.myIcon, "Name and icon saved to your account.");
+}
+function authIdentityIconChanged(){
+  if(authApplyingProfile || !authUser || !authProfile) return;
+  if(tgValidIcon(tg.myIcon) === tgValidIcon(authProfile.icon_index)) return;
+  authSaveIdentityFromTag();
+}
+function authLoadProfile(user, generation){
+  if(authProfileLoadFor === user.id && authProfile) return Promise.resolve();
+  authProfileLoadFor = user.id;
+  return authClient.from("profiles").select("*").eq("id", user.id).maybeSingle().then(function(res){
+    if(res.error) throw res.error;
+    if(generation !== authGeneration || !authUser || authUser.id !== user.id) return null;
+    var pending = authPendingRun; authPendingRun = null;
+    if(res.data){
+      var existing = authNormalizeProfile(res.data, user);
+      var merged = authMergedProfile(existing, pending);
+      authProfile = merged;
+      authPrefillTagIdentity();
+      authSetStatus("Signed in — your streak, best score, name and icon are saved to your account.", "ok");
+      authRender();
+      if(!authSameProfile(merged, existing)) return authPersistProfile(merged, "Signed in — this browser's record merged into your account.");
+      return null;
+    }
+    var created = authMergedProfile(null, pending);
+    return authClient.from("profiles").insert(authProfilePayload(created)).select("*").single().then(function(ins){
+      if(generation !== authGeneration || !authUser || authUser.id !== user.id) return null;
+      if(ins.error){
+        /* A profile appeared between the read and the insert — fetch and merge it. */
+        return authClient.from("profiles").select("*").eq("id", user.id).maybeSingle().then(function(again){
+          if(generation !== authGeneration || !authUser || authUser.id !== user.id) return null;
+          var existing2 = again.data ? authNormalizeProfile(again.data, user) : created;
+          var merged2 = authMergedProfile(existing2, pending);
+          authProfile = merged2;
+          authPrefillTagIdentity();
+          authSetStatus("Signed in — your streak, best score, name and icon are saved to your account.", "ok");
+          authRender();
+          if(again.data && !authSameProfile(merged2, existing2)) return authPersistProfile(merged2, "Signed in — this browser's record merged into your account.");
+          return null;
+        });
+      }
+      authProfile = authNormalizeProfile(ins.data, user);
+      authPrefillTagIdentity();
+      authSetStatus("Signed in — your streak, best score, name and icon are saved to your account.", "ok");
+      authRender();
+      return null;
+    });
+  }).catch(function(){
+    if(generation !== authGeneration || !authUser || authUser.id !== user.id) return;
+    authProfileLoadFor = null;
+    authSetStatus("You're signed in, but your saved record couldn't load just now. Guest play still works — sign out and back in to retry.", "bad");
+    authRender();
+  });
+}
+function authHandleSession(session){
+  var user = session && session.user ? session.user : null;
+  if(!user){
+    if(authUser || authState !== "signedOut"){
+      authGeneration++;
+      authUser = null;
+      authProfile = null;
+      authProfileLoadFor = null;
+      authPendingRun = null;
+    }
+    authState = "signedOut";
+    if(!authStatusMsg || authStatusMsg.indexOf("Checking sign-in") === 0 || authStatusMsg.indexOf("Signed in — loading") === 0) authSetStatus("", "");
+    authRender();
+    return;
+  }
+  if(authUser && authUser.id === user.id && (authProfile || authProfileLoadFor === user.id)){
+    authUser = user;
+    authState = "signedIn";
+    authRender();
+    return;
+  }
+  var generation = ++authGeneration;
+  authUser = user;
+  authState = "signedIn";
+  if(!authProfile || authProfile.id !== user.id) authProfile = null;
+  authSetStatus("Signed in — loading your saved record…", "");
+  authRender();
+  authLoadProfile(user, generation);
+}
+function authLoadClient(){
+  if(authClient) return Promise.resolve(authClient);
+  if(authLoadPromise) return authLoadPromise;
+  authLoadPromise = new Promise(function(resolve, reject){
+    function makeClient(){
+      if(!window.supabase || typeof window.supabase.createClient !== "function") return false;
+      try{
+        authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        return true;
+      }catch(e){ return false; }
+    }
+    if(makeClient()){ resolve(authClient); return; }
+    var done = false;
+    function finish(ok){
+      if(done) return;
+      done = true;
+      authLoadPromise = null;
+      if(ok && makeClient()) resolve(authClient);
+      else reject(new Error("supabase-load-failed"));
+    }
+    var script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js";
+    script.integrity = "sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7";
+    script.crossOrigin = "anonymous";
+    script.async = true;
+    script.onload = function(){ finish(true); };
+    script.onerror = function(){ finish(false); };
+    document.head.appendChild(script);
+    setTimeout(function(){ finish(!!(window.supabase && window.supabase.createClient)); }, 12000);
+  });
+  return authLoadPromise;
+}
+function authUnavailable(){
+  authState = "unavailable";
+  authUser = null;
+  authProfile = null;
+  authSetStatus("Google sign-in couldn't load right now. Guest play still works — tap Sign in with Google to retry.", "bad");
+  authRender();
+  var btn = $("authSignIn"); if(btn) btn.disabled = false;
+}
+function authStartSession(){
+  return authLoadClient().then(function(client){
+    client.auth.onAuthStateChange(function(event, session){
+      /* Defer out of the auth callback before touching the database. */
+      setTimeout(function(){ authHandleSession(session); }, 0);
+    });
+    return client.auth.getSession().then(function(res){
+      if(res && res.error) throw res.error;
+      authHandleSession(res && res.data ? res.data.session : null);
+    });
+  }).catch(function(){
+    if(!authUser) authUnavailable();
+  });
+}
+function authSignIn(){
+  var btn = $("authSignIn");
+  if(btn) btn.disabled = true;
+  authSetStatus("Opening Google sign-in…", "");
+  authLoadClient().then(function(client){
+    if(authUser){ authRender(); return null; }
+    return client.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + window.location.pathname }
+    }).then(function(res){
+      if(res && res.error) throw res.error;
+      /* On success the browser leaves for Google and returns signed in. */
+    });
+  }).catch(function(){
+    if(!authClient){ authUnavailable(); return; }
+    authState = "signedOut";
+    authSetStatus("Google sign-in couldn't start just now. Guest play still works — try again in a moment.", "bad");
+    authRender();
+  });
+}
+function authSignOut(){
+  if(!authClient) return;
+  var btn = $("authSignOut"); if(btn) btn.disabled = true;
+  authClient.auth.signOut().then(function(res){
+    if(res && res.error) throw res.error;
+    authGeneration++;
+    authUser = null;
+    authProfile = null;
+    authProfileLoadFor = null;
+    authPendingRun = null;
+    authState = "signedOut";
+    authSetStatus("Signed out. Guest play is on — your saved record stays on your account.", "ok");
+    authRender();
+  }).catch(function(){
+    authSetStatus("Sign-out couldn't finish just now — try again in a moment.", "bad");
+    authRender();
+  }).then(function(){
+    var b = $("authSignOut"); if(b) b.disabled = false;
+  });
+}
+function authBind(){
+  if(authBound) return;
+  authBound = true;
+  var signInBtn = $("authSignIn");
+  if(signInBtn) signInBtn.addEventListener("click", authSignIn);
+  var signOutBtn = $("authSignOut");
+  if(signOutBtn) signOutBtn.addEventListener("click", authSignOut);
+  var saveBtn = $("authSaveProfile");
+  if(saveBtn) saveBtn.addEventListener("click", function(){
+    var name = tgCleanName(($("authName") || {}).value);
+    if(!name){ authSetStatus("Type a display name first, then save.", "bad"); var i = $("authName"); if(i) i.focus(); return; }
+    var tgName = $("tgName"); if(tgName) tgName.value = name;
+    storeSet(TG_NAME_KEY, name);
+    storeSet(TG_ICON_KEY, tgValidIcon(tg.myIcon));
+    authSaveIdentity(name, tg.myIcon, "Name and icon saved to your account.");
+  });
+  var chooseBtn = $("authChooseIcon");
+  if(chooseBtn) chooseBtn.addEventListener("click", function(){
+    if(typeof tg !== "undefined" && tg.state){
+      authSetStatus("You're in a Tag Game room — leave the room before changing your saved icon.", "bad");
+      return;
+    }
+    showScreen("tag");
+    window.scrollTo({top:0, behavior:"smooth"});
+    tgStatus("Pick your icon — it saves to your account automatically.", "ok");
+  });
+  var tgNameInput = $("tgName");
+  if(tgNameInput) tgNameInput.addEventListener("change", authSaveIdentityFromTag);
+}
+function authInit(){
+  authBind();
+  authState = "loading";
+  authSetStatus("Checking sign-in…", "");
+  authRender();
+  authStartSession();
+}
+
 /* ================= Tag Game (online multiplayer via PeerJS) =================
    The host's browser is the referee: it owns the room state, the clock and
    answer checking, and broadcasts a snapshot after every change. Guests
@@ -5300,6 +5839,7 @@ function tgAvatarForText(text, cls){
 function tgRememberIdentity(){
   storeSet(TG_NAME_KEY, tgCleanName(($("tgName") || {}).value || tg.myName));
   storeSet(TG_ICON_KEY, tgValidIcon(tg.myIcon));
+  authSaveIdentityFromTag();
 }
 function tgSelectIcon(v){
   tg.myIcon = tgValidIcon(v);
@@ -5315,6 +5855,7 @@ function tgSelectIcon(v){
     }
   }
   storeSet(TG_ICON_KEY, tg.myIcon);
+  authIdentityIconChanged();
 }
 function tgRenderIconPicker(){
   var grid = $("tgIconGrid"); if(!grid) return;
@@ -6380,6 +6921,7 @@ tgBind();
   loadDailyRecord();
   refreshDailyUI();
   renderStats();
+  authInit();
   $("answerInput").addEventListener("input", validateAnswer);
   $("answerInput").addEventListener("keyup", validateAnswer);
   $("answerInput").addEventListener("change", validateAnswer);
