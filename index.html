@@ -348,6 +348,18 @@
   .daily-compare .dc-headline .dc-pct{color:var(--gold);white-space:nowrap}
   .daily-compare .dc-sub{margin:9px auto 0;color:var(--muted);font-size:15.5px;line-height:1.55;max-width:620px}
   .daily-compare .dc-sub b{color:#fff}
+  .daily-compare .dc-headline.dc-better{font-size:clamp(28px,4.2vw,40px);margin-top:10px}
+  .dc-curve{margin:16px auto 2px;max-width:680px}
+  .dc-curve svg{display:block;width:100%;height:auto}
+  .dc-you-row{position:relative;height:24px;margin-top:2px}
+  .dc-you-row span{position:absolute;top:0;transform:translateX(-50%);padding:1px 8px;border-radius:999px;background:var(--gold);color:#3a2a00;font-size:11px;font-weight:800;letter-spacing:.14em;line-height:1.5;white-space:nowrap}
+  .dc-axis{position:relative;height:20px;color:var(--faint);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .dc-axis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+  .dc-table.dc-table-small{margin-top:14px}
+  .dc-table.dc-table-small th{padding:6px 10px}
+  .dc-table.dc-table-small td{padding:7px 10px;font-size:14.5px}
+  .dc-table.dc-table-small .dc-band{font-size:18px}
+  .dc-table.dc-table-small .dc-bar{height:7px}
   .dc-table{width:100%;border-collapse:collapse;margin-top:16px;text-align:left;font-variant-numeric:tabular-nums}
   .dc-table th{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);padding:8px 10px;border-bottom:1px solid var(--line)}
   .dc-table td{padding:10px;border-bottom:1px solid rgba(122,172,255,.12);color:var(--muted);font-size:15.5px;vertical-align:middle}
@@ -5619,6 +5631,68 @@ function dailyCompareNoteHTML(note){
     "<button class='btn btn-ghost dc-retry' type='button' data-dc-retry='1' style='margin-left:0'>Try again</button>";
   return "";
 }
+/* Smooth distribution curve built only from the RPC band counts: each
+   band's players are spread evenly across its score range (the 700 band
+   is a point at 700) and blurred with a Gaussian kernel, so the shape is
+   the counted data smoothed — never an invented bell. The marker sits
+   exactly at the player's score, with its dot on the curve. Axis and YOU
+   labels are HTML under the SVG so they stay readable at phone width. */
+function dailyCompareCurveHTML(row, score, total, betterPct){
+  var intervals = [[0,200],[200,400],[400,550],[550,700]];
+  var sources = [];
+  intervals.forEach(function(iv, i){
+    var count = authInt(row[DAILY_BANDS[i].key]);
+    if(count <= 0) return;
+    var n = Math.round((iv[1] - iv[0]) / 25);
+    for(var j=0;j<n;j++) sources.push({ x: iv[0] + (j + 0.5) * (iv[1] - iv[0]) / n, w: count / n });
+  });
+  var perfect = authInt(row[DAILY_BANDS[4].key]);
+  if(perfect > 0) sources.push({ x:700, w:perfect });
+  if(!sources.length) return "";
+  var sigma = 62;
+  function density(x){
+    var d = 0;
+    for(var i=0;i<sources.length;i++){
+      var z = (x - sources[i].x) / sigma;
+      d += sources[i].w * Math.exp(-0.5 * z * z);
+    }
+    return d;
+  }
+  var left = 34, right = 686, top = 26, base = 224;
+  var samples = [], max = 0, x, d;
+  for(x=0;x<=700;x+=10){ d = density(x); samples.push(d); if(d > max) max = d; }
+  if(max <= 0) return "";
+  var floor = max * 0.035; /* tails hover just off the axis, like floodlit haze */
+  function px(v){ return left + (v / 700) * (right - left); }
+  function py(v){ return base - ((v + floor) / (max + floor)) * (base - top); }
+  var line = "", i;
+  for(i=0;i<samples.length;i++){
+    line += (i === 0 ? "M" : "L") + px(i * 10).toFixed(1) + "," + py(samples[i]).toFixed(1);
+  }
+  var area = line + "L" + right + "," + base + "L" + left + "," + base + "Z";
+  var grid = "", ticks = "";
+  for(i=0;i<=7;i++){
+    var tx = px(i * 100), pct = (tx / 720 * 100).toFixed(2);
+    if(i > 0 && i < 7) grid += "<line x1='" + tx.toFixed(1) + "' y1='" + top + "' x2='" + tx.toFixed(1) + "' y2='" + base + "' stroke='rgba(122,172,255,.10)' stroke-width='1' stroke-dasharray='3 6'/>";
+    grid += "<line x1='" + tx.toFixed(1) + "' y1='" + base + "' x2='" + tx.toFixed(1) + "' y2='" + (base + 7) + "' stroke='rgba(169,190,221,.55)' stroke-width='2'/>";
+    ticks += "<span style='left:" + pct + "%'>" + (i * 100) + "</span>";
+  }
+  var mx = px(score), my = py(density(score));
+  var youPct = (mx / 720 * 100).toFixed(2);
+  var label = "Curve of today&rsquo;s counted scores from 0 to 700. Your score, " + score +
+    " points, is marked YOU. Better than " + betterPct + "% of today&rsquo;s " + total.toLocaleString() + " Egoists.";
+  return "<div class='dc-curve' role='img' aria-label='" + label + "'>" +
+    "<svg viewBox='0 0 720 238' aria-hidden='true' focusable='false'>" + grid +
+    "<path d='" + area + "' fill='rgba(53,211,255,.26)'/>" +
+    "<path d='" + line + "' fill='none' stroke='#35d3ff' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round'/>" +
+    "<line x1='" + left + "' y1='" + base + "' x2='" + right + "' y2='" + base + "' stroke='rgba(169,190,221,.55)' stroke-width='2'/>" +
+    "<line data-dc-marker x1='" + mx.toFixed(1) + "' y1='" + my.toFixed(1) + "' x2='" + mx.toFixed(1) + "' y2='" + base + "' stroke='#ffd23f' stroke-width='3.5'/>" +
+    "<circle cx='" + mx.toFixed(1) + "' cy='" + my.toFixed(1) + "' r='13' fill='rgba(255,210,63,.22)'/>" +
+    "<circle data-dc-dot cx='" + mx.toFixed(1) + "' cy='" + my.toFixed(1) + "' r='7.5' fill='#ffd23f' stroke='#06122a' stroke-width='3'/>" +
+    "</svg>" +
+    "<div class='dc-you-row' aria-hidden='true'><span style='left:max(24px,min(calc(100% - 24px)," + youPct + "%))'>YOU</span></div>" +
+    "<div class='dc-axis' aria-hidden='true'>" + ticks + "</div></div>";
+}
 /* Pure render of one daily_percentile row. `counted` means this score is
    already one of total_players (signed in and saved); otherwise the
    top-% is where the score would land if it joined the table, which
@@ -5633,6 +5707,7 @@ function dailyCompareHTML(row, score, counted, note){
       "<p class='dc-sub'>Your <b>" + score + " pts</b> is in before anyone else is counted, so there&rsquo;s no percentage to beat yet. Check back later to see where you land.</p>";
     return html + dailyCompareNoteHTML(note);
   }
+  var showCurve = false;
   if(total === 1 && counted){
     html += "<p class='dc-headline'>You&rsquo;re the first Egoist counted today</p>" +
       "<p class='dc-sub'>Your <b>" + score + " pts</b> opens today&rsquo;s table &mdash; <b>1 Egoist</b> counted so far. Check back as more Egoists finish to see your top %.</p>";
@@ -5648,12 +5723,16 @@ function dailyCompareHTML(row, score, counted, note){
       topPct = 100 * (above + 1) / (total + 1);
     }
     topPct = Math.max(0, Math.min(100, topPct));
-    html += "<p class='dc-headline'>You scored in the top <span class='dc-pct'>" + dailyCompareFmtPct(topPct) + "</span> of Egoists today</p>" +
-      "<p class='dc-sub'>Your <b>" + score + " pts</b> against <b>" + total.toLocaleString() + " Egoists</b> counted today" +
+    var betterPct = Math.max(0, Math.min(99, Math.floor(100 - topPct)));
+    var curve = dailyCompareCurveHTML(row, score, total, betterPct);
+    showCurve = !!curve;
+    html += curve +
+      "<p class='dc-headline dc-better'>Better than <span class='dc-pct'>" + betterPct + "%</span> of today&rsquo;s Egoists</p>" +
+      "<p class='dc-sub'>Your <b>" + score + " pts</b> &mdash; top <b>" + dailyCompareFmtPct(topPct) + "</b> against <b>" + total.toLocaleString() + " Egoists</b> counted today" +
       (above === 0 ? " &mdash; nobody scored higher." : " &mdash; only <b>" + above.toLocaleString() + "</b> scored higher.") + "</p>";
   }
   var mine = dailyCompareBandIndex(score);
-  html += "<table class='dc-table'><thead><tr><th scope='col'>Score</th><th scope='col'>Share of today</th><th scope='col' class='dc-count'>Players</th></tr></thead><tbody>";
+  html += "<table class='dc-table" + (showCurve ? " dc-table-small" : "") + "'><thead><tr><th scope='col'>Score</th><th scope='col'>Share of today</th><th scope='col' class='dc-count'>Players</th></tr></thead><tbody>";
   DAILY_BANDS.forEach(function(band, i){
     var count = authInt(row[band.key]);
     var pct = total ? 100 * count / total : 0;
