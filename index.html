@@ -40,7 +40,7 @@
     -webkit-mask-image:linear-gradient(180deg,transparent 55%,#000 100%);mask-image:linear-gradient(180deg,transparent 55%,#000 100%)}
   ::selection{background:var(--blue);color:#fff}
   button,input,textarea{font-family:inherit}
-  button,[role="button"]{min-height:44px}
+  button,[role="button"]{min-height:44px;-webkit-tap-highlight-color:transparent}
   :focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
   .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 16px calc(64px + env(safe-area-inset-bottom,0px));animation:pageIn .45s ease-out}
   @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -235,43 +235,53 @@
   .kick-head .kick-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .kick-dist{font-family:var(--display);font-weight:700;font-style:italic;font-size:30px;line-height:1;color:var(--gold);min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
   .kick-label{font-size:13px;font-weight:700;color:#d6ffe2;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 12px}
-  .pass-count{font-family:var(--display);font-weight:700;font-size:18px;line-height:1;color:#03203a;background:linear-gradient(180deg,#7ee9ff,var(--cyan));border-radius:999px;padding:7px 14px;min-width:118px;text-align:center;letter-spacing:.05em}
+  .pass-count{font-family:var(--display);font-weight:700;font-size:18px;line-height:1;color:#03203a;background:linear-gradient(180deg,#7ee9ff,var(--cyan));border-radius:999px;padding:7px 14px;min-width:178px;text-align:center;letter-spacing:.05em;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background .3s}
   .pass-count.done{background:linear-gradient(180deg,#ffe27a,var(--gold))}
-  .kick-pitch{position:relative;height:196px;overflow:hidden;transition:box-shadow .3s;
-    background:
-      radial-gradient(420px 160px at 50% 0,rgba(255,255,255,.20),transparent 70%),
-      linear-gradient(180deg,rgba(255,255,255,.10),transparent 34%,rgba(0,0,0,.28)),
-      repeating-linear-gradient(90deg,#1a9a4e 0 58px,#148544 58px 116px)}
-  .kick-pitch::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.32)}
-  .kick-pitch::after{content:"";position:absolute;left:50%;top:50%;width:72px;height:72px;border:2px solid rgba(255,255,255,.34);border-radius:50%;transform:translate(-50%,-50%)}
-  .kick-pitch.kick-flash{box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 54px rgba(255,210,63,.65)}
-  .kick-spot{position:absolute;left:30px;bottom:27px;width:9px;height:9px;border-radius:50%;background:#fff;opacity:.9;z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.4)}
-  .pass-players{position:absolute;inset:0;z-index:2;pointer-events:none}
-  .pass-player{position:absolute;bottom:20px;transform:translateX(-50%);width:40px;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
-  .pass-player .p-num{font-size:10.5px;font-weight:800;line-height:1;color:#fff;background:rgba(3,14,36,.85);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:3px 7px;margin-top:2px}
-  .pass-player.has-ball .p-num{background:var(--blue);border-color:#fff}
-  .pass-player.kicking{animation:playerKick .38s ease}
-  .pass-player.receiving{animation:playerReceive .38s ease}
-  @keyframes playerKick{0%{transform:translateX(-50%) translateY(0)}35%{transform:translateX(-50%) translateY(-7px) rotate(-3deg)}100%{transform:translateX(-50%) translateY(0)}}
-  @keyframes playerReceive{0%{transform:translateX(-50%) translateY(0)}40%{transform:translateX(-50%) translateY(-5px)}100%{transform:translateX(-50%) translateY(0)}}
-  .pass-counter{position:absolute;top:10px;left:10px;z-index:6;font-family:var(--display);font-weight:700;font-size:18px;line-height:1;color:#fff;background:rgba(3,14,36,.88);border:1px solid rgba(53,211,255,.7);border-radius:999px;padding:7px 14px;letter-spacing:.05em}
+  /* Fixed 16/9 stage: poster (the clip's exact first frame) sits under
+     both videos, and each video fades in only once its frame is ready,
+     so loading, replaying and the cut to the scoring segment never
+     flash black or jump. */
+  .kick-video-wrap{position:relative;background:linear-gradient(180deg,#0a2447 0%,#0a3d24 62%,#0d5a2e 100%);aspect-ratio:16/9;overflow:hidden;transition:box-shadow .35s}
+  .kick-video-wrap video,.kick-video-wrap .kick-poster,.kick-video-wrap .kick-match{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .kick-video-wrap .kick-poster{z-index:0}
+  .kick-video-wrap video{background:transparent;opacity:0;transition:opacity .28s ease;pointer-events:none}
+  .kick-video-wrap #kickVideo{z-index:1}
+  /* Match frame: the scoring clip's first frame (Isagi 11 left,
+     ball at his feet, red-kit goalkeeper 1 in the goal frame-right).
+     The passing clip hands over on its 7.85s wide control frame —
+     same goal frame-right — so the last-prompt goal cuts on
+     matching framing and direction. */
+  .kick-video-wrap .kick-match{z-index:2;opacity:0;transition:opacity .16s ease;pointer-events:none}
+  .kick-video-wrap #kickScoreVideo{z-index:3;transition-duration:.16s}
+  .kick-video-wrap video.kick-on,.kick-video-wrap .kick-match.kick-on{opacity:1}
+  .kick-video-wrap::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+    background:linear-gradient(180deg,rgba(3,8,22,.28),transparent 26%,transparent 72%,rgba(3,8,22,.42))}
+  .kick-video-wrap.kick-flash{box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 54px rgba(255,210,63,.45)}
+  .pass-counter{position:absolute;top:10px;left:10px;z-index:6;font-family:var(--display);font-weight:700;font-size:18px;line-height:1;color:#fff;background:rgba(3,14,36,.88);border:1px solid rgba(53,211,255,.7);border-radius:999px;padding:7px 14px;letter-spacing:.05em;min-width:136px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;transition:border-color .3s,color .3s}
   .pass-counter b{color:var(--gold)}
   .pass-counter.done{border-color:var(--gold);color:var(--gold)}
-  .kick-ball{position:absolute;left:0;bottom:24px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;z-index:4;filter:drop-shadow(0 7px 6px rgba(0,0,0,.5));will-change:transform}
-  .kick-ball svg{width:100%;height:100%;display:block}
-  .kick-goal{position:absolute;right:6px;bottom:22px;width:54px;height:94px;border:3px solid rgba(255,255,255,.95);border-bottom:0;border-radius:4px 4px 0 0;
-    background:repeating-linear-gradient(0deg,rgba(255,255,255,.20) 0 1px,transparent 1px 9px),repeating-linear-gradient(90deg,rgba(255,255,255,.20) 0 1px,transparent 1px 9px);z-index:1}
-  .kick-goal span{position:absolute;top:5px;left:0;right:0;text-align:center;font-size:9.5px;font-weight:800;letter-spacing:.18em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-  .kick-marker{position:absolute;bottom:6px;transform:translateX(-50%);color:rgba(255,255,255,.92);font-size:12px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.55);z-index:2;font-variant-numeric:tabular-nums}
-  .kick-flag{position:absolute;bottom:128px;transform:translateX(-8px);background:rgba(3,14,36,.92);color:var(--gold);border:1px solid var(--gold);border-radius:999px;font-family:var(--display);font-weight:700;font-style:italic;font-size:19px;line-height:1;padding:6px 13px;z-index:5;white-space:nowrap;transition:opacity .25s,transform .25s}
-  .kick-flag.hidden-flag{opacity:0;transform:translateX(-8px) translateY(6px)}
+  @keyframes passPop{0%{transform:scale(1)}40%{transform:scale(1.13)}100%{transform:scale(1)}}
+  .pass-counter.pop,.pass-count.pop{animation:passPop .32s cubic-bezier(.2,.9,.3,1.3)}
+  .kick-flag{position:absolute;right:12px;bottom:12px;z-index:6;background:rgba(3,14,36,.92);color:var(--gold);border:1px solid var(--gold);border-radius:999px;font-family:var(--display);font-weight:700;font-style:italic;font-size:19px;line-height:1;padding:7px 14px;white-space:nowrap;transition:opacity .3s,transform .3s cubic-bezier(.2,1.4,.3,1)}
+  .kick-flag.hidden-flag{opacity:0;transform:translateY(8px) scale(.92)}
+  .kick-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;min-height:52px;
+    font-family:var(--display);font-weight:700;font-style:italic;font-size:21px;letter-spacing:.05em;text-transform:uppercase;
+    color:#03203a;background:linear-gradient(180deg,#ffe27a,var(--gold));border:1px solid rgba(255,240,180,.9);border-radius:999px;
+    padding:13px 26px;cursor:pointer;box-shadow:0 16px 36px rgba(0,0,0,.5)}
+  .kick-progress{position:relative;height:8px;background:rgba(122,172,255,.18)}
+  .kick-progress i{position:absolute;left:0;top:0;bottom:0;width:0%;background:linear-gradient(90deg,var(--blue),var(--cyan) 60%,var(--gold));border-radius:0 999px 999px 0;box-shadow:0 0 10px rgba(53,211,255,.55)}
+  .kick-progress .kick-end-mark{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--gold);transform:translateX(-50%);box-shadow:0 0 8px rgba(255,210,63,.8)}
   .kick-caption{padding:13px 18px 15px;background:#05122c;color:#bfe8cc;font-size:14.5px;line-height:1.55;margin:0}
   .kick-caption b{color:#fff}
+  .kick-replay{margin-left:10px;min-height:36px;padding:7px 14px;font-family:var(--display);font-weight:700;font-style:italic;font-size:15px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--cyan);background:rgba(8,22,48,.7);border:1px solid rgba(53,211,255,.55);border-radius:999px;cursor:pointer;vertical-align:middle}
+  /* Replay keeps its slot in the caption while hidden, so the board
+     below never shifts when the button appears at the end of a move. */
+  #kickReplay.hidden{display:inline-block !important;visibility:hidden;pointer-events:none}
   .kick-legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
   .kick-legend span{font-size:13.5px;border:1px solid var(--line);border-radius:999px;background:rgba(8,22,48,.62);padding:6px 13px;color:var(--muted)}
   .kick-legend span b{color:var(--ink)}
-  @media (max-width:640px){ .kick-pitch{height:168px} .kick-ball{width:28px;height:28px} .pass-player{width:33px} .kick-goal{width:46px;height:80px} .pass-count{min-width:0} .kick-flag{bottom:112px} }
-
+  @media (max-width:640px){ .pass-count{min-width:152px;font-size:15px;padding:7px 10px} .kick-flag{font-size:16px;right:8px;bottom:8px} .pass-counter{font-size:15px;min-width:116px;top:8px;left:8px} .kick-head{padding:12px 14px} .kick-dist{font-size:26px;min-width:54px} }
   /* ---------- reveal ---------- */
   .verdict{padding:22px 24px;margin-bottom:16px;border:1px solid var(--line);border-radius:20px;background:rgba(8,22,48,.62);animation:verdictIn .45s cubic-bezier(.2,.9,.3,1.2)}
   @keyframes verdictIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
@@ -349,12 +359,19 @@
   .daily-compare .dc-sub{margin:9px auto 0;color:var(--muted);font-size:15.5px;line-height:1.55;max-width:620px}
   .daily-compare .dc-sub b{color:#fff}
   .daily-compare .dc-headline.dc-better{font-size:clamp(28px,4.2vw,40px);margin-top:10px}
-  .dc-curve{margin:16px auto 2px;max-width:680px}
+  .dc-curve{position:relative;margin:16px auto 2px;max-width:680px;animation:dcIn .5s ease}
+  @keyframes dcIn{from{opacity:0}to{opacity:1}}
   .dc-curve svg{display:block;width:100%;height:auto}
+  /* HTML, not SVG text, so it stays readable when the curve shrinks
+     to phone width instead of scaling down with the viewBox. */
+  .dc-empty-label{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:92%;text-align:center;
+    color:rgba(169,190,221,.9);font-size:13px;font-weight:800;letter-spacing:.18em;pointer-events:none}
   .dc-you-row{position:relative;height:24px;margin-top:2px}
   .dc-you-row span{position:absolute;top:0;transform:translateX(-50%);padding:1px 8px;border-radius:999px;background:var(--gold);color:#3a2a00;font-size:11px;font-weight:800;letter-spacing:.14em;line-height:1.5;white-space:nowrap}
   .dc-axis{position:relative;height:20px;color:var(--faint);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
   .dc-axis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+  .dc-axis span:first-child{transform:translateX(-28%)}
+  .dc-axis span:last-child{transform:translateX(-72%)}
   .dc-table.dc-table-small{margin-top:14px}
   .dc-table.dc-table-small th{padding:6px 10px}
   .dc-table.dc-table-small td{padding:7px 10px;font-size:14.5px}
@@ -389,10 +406,15 @@
   .mode-card .dc-share b{min-width:46px}
   @media (max-width:480px){
     .daily-compare{padding:18px 14px}
+    .dc-axis{font-size:12px}
+    .dc-empty-label{font-size:11.5px;letter-spacing:.14em}
     .dc-table th,.dc-table td{padding:9px 6px;font-size:14.5px}
-    .dc-table .dc-band{font-size:18px}
+    .dc-table .dc-band{font-size:17px}
+    .dc-table.dc-table-small .dc-band{font-size:16.5px}
     .dc-share{gap:7px}
-    .dc-share b{min-width:46px}
+    .dc-bar{flex-basis:34px}
+    .dc-share b{min-width:42px}
+    .mode-card .dc-table th,.mode-card .dc-table td{padding:8px 4px;font-size:13.5px}
   }
   @media (max-width:640px){ .btn-ghost{margin-left:0;margin-top:10px} }
 
@@ -631,8 +653,10 @@
     .btn,.mode-card,.gcard,.tg-icon-tile{transition:none}
     .btn:hover:not(:disabled),.mode-card:hover,.gcard:hover,.tg-icon-tile:hover{transform:none}
     .timer-num.low{animation:none}
-    .kick-pitch,.kick-flag,.depth-fill,.dive-marker,.progressbar i,.tg-meter i{transition:none}
-    .pass-player.kicking,.pass-player.receiving{animation:none}
+    .kick-flag,.depth-fill,.dive-marker,.progressbar i,.tg-meter i{transition:none}
+    .kick-video-wrap,.kick-video-wrap video,.kick-video-wrap .kick-match,.pass-counter,.pass-count{transition:none}
+    .pass-counter.pop,.pass-count.pop{animation:none}
+    .dc-curve{animation:none}
     #tgDanger.on{animation:none;opacity:.8}
     .tg-hit.pulse,.tg-ball-swell{animation:none}
     #tgRoom.tg-shake,#tgRoom.tg-shake-hard,.tg-pitch.tg-hurt-flash{animation:none}
@@ -800,8 +824,8 @@
     <div class="rules">
       <div class="rule"><b>7 open-ended prompts</b><p>Each run deals 7 prompts from a pool of 106 boards across the whole manga &mdash; First Selection to the U-20 World Cup. No multiple choice. You type the answer.</p></div>
       <div class="rule"><b>25 seconds per prompt</b><p>The clock starts the second the prompt lands. Confirm stays locked until what you type matches a valid answer for that prompt &mdash; a misspelling can&rsquo;t be locked in, and the clock keeps running while you fix it. Run it down and that prompt scores zero &mdash; the match moves on without you.</p></div>
-      <div class="rule"><b>Rarer = further — and more passes</b><p>Every prompt has a board of valid answers ranked by rarity. The obvious pick is one short pass that barely moves you up the pitch. The one nobody thinks of builds a six-pass move the full length of the pitch.</p></div>
-      <div class="rule"><b>Watch the passing move build</b><p>After each answer, players pass the ball up the pitch live: Tap-In is 1 pass (12m), Squad Player 2 passes (18m), Star Striker 3 passes (36m), Newgen XI 4 passes (72m), World Class 5 passes (102m), and Egoist 6 passes (120m) ending in a shot on goal. Wrong answers manage 0 passes and scuff it just 2m.</p></div>
+      <div class="rule"><b>Rarer = further — and more passes</b><p>Every prompt has a board of valid answers ranked by rarity. The obvious pick is one short pass that barely moves you up the pitch. The one nobody thinks of unlocks the full four-pass move, control and all.</p></div>
+      <div class="rule"><b>Watch the passing move build</b><p>After each answer, Isagi, Bachira, Chigiri and Rin string the move together and it stops where your answer earned: Tap-In is 1 pass (12m), Squad Player 2 passes (18m), Star Striker 3 passes (36m), Newgen XI all 4 passes (72m), World Class 4 passes plus Isagi&rsquo;s control (102m), and Egoist the full move right through the glowing-eyes close-up (120m). Wrong answers manage 0 passes &mdash; the move never starts. On the last prompt, however many passes you earned, Isagi shoots and scores at the end of the move.</p></div>
       <div class="rule"><b>Depth = points &times; 10m</b><p>Bank 700 points for a perfect run and you hit 7,000m &mdash; the far goal line. Wrong or unlisted answers score 0 &mdash; spelling gets a little forgiveness, guesses don't.</p></div>
     </div>
 
@@ -810,7 +834,7 @@
     <div class="tiers" id="tierLegend"></div>
     <p class="hintline">Hit a <b style="color:var(--egoist)">Egoist</b> or World Class answer and you'll unlock its manga fun fact on the reveal.</p>
     <div class="kick-legend" aria-label="Passes and distance by rarity">
-      <span><b>Tap-In</b> · 1 pass · 12m</span><span><b>Squad Player</b> · 2 passes · 18m</span><span><b>Star Striker</b> · 3 passes · 36m</span><span><b>Newgen XI</b> · 4 passes · 72m</span><span><b>World Class</b> · 5 passes · 102m</span><span><b>Egoist</b> · 6 passes + shot · 120m GOAL</span><span><b>Miss</b> · 0 passes · 2m</span>
+      <span><b>Tap-In</b> · 1 pass · 12m</span><span><b>Squad Player</b> · 2 passes · 18m</span><span><b>Star Striker</b> · 3 passes · 36m</span><span><b>Newgen XI</b> · 4 passes · 72m</span><span><b>World Class</b> · 4 passes + control · 102m</span><span><b>Egoist</b> · full move · 120m</span><span><b>Miss</b> · 0 passes</span>
     </div>
 
     <h3 class="sec mt">Your record</h3>
@@ -869,7 +893,7 @@
             <p class="vs" id="verdictSub"></p>
           </div>
 
-          <div class="kick-stage" id="kickStage" aria-label="Passing move animation">
+          <div class="kick-stage" id="kickStage" aria-label="Passing move: the rarer your answer, the more passes you unlock">
             <div class="kick-head">
               <b>Passing <span>move</span></b>
               <div class="kick-meta">
@@ -878,20 +902,21 @@
                 <span class="kick-dist" id="kickDist">0m</span>
               </div>
             </div>
-            <div class="kick-pitch" id="kickPitch">
-              <div class="kick-spot"></div>
-              <div class="pass-players" id="passPlayers" aria-hidden="true"></div>
-              <div class="pass-counter" id="passCounter">PASSES <b>0 / 0</b></div>
-              <div class="kick-ball" id="kickBall" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#f7fbff"/><polygon points="24,13 34,20 30,32 18,32 14,20" fill="#101c30"/><g stroke="#101c30" stroke-width="2.2"><line x1="24" y1="13" x2="24" y2="4"/><line x1="34" y1="20" x2="42" y2="16"/><line x1="30" y1="32" x2="36" y2="40"/><line x1="18" y1="32" x2="12" y2="40"/><line x1="14" y1="20" x2="6" y2="16"/></g><circle cx="24" cy="24" r="21" fill="none" stroke="#c9d9ee" stroke-width="1.6"/></svg></div>
-              <div class="kick-flag hidden-flag" id="kickFlag">0m</div>
-              <div class="kick-goal" aria-hidden="true"><span>GOAL</span></div>
-              <span class="kick-marker" style="left:6%">0m</span>
-              <span class="kick-marker" style="left:28%">30m</span>
-              <span class="kick-marker" style="left:50%">60m</span>
-              <span class="kick-marker" style="left:72%">90m</span>
-              <span class="kick-marker" style="left:94%">120m</span>
+            <div class="kick-video-wrap" id="kickVideoWrap">
+              <!-- Sources are set from JS (see KICK_FILES): the clips ship
+                   as separate files next to this page, never inlined. -->
+              <img class="kick-poster" id="kickPoster" width="1280" height="720" alt="" aria-hidden="true" />
+              <video id="kickVideo" width="1280" height="720"
+                     muted playsinline preload="metadata" disablepictureinpicture
+                     aria-label="Isagi, Bachira, Chigiri and Rin passing the ball up the pitch. Playback stops after the number of passes your answer earned."></video>
+              <img class="kick-match" id="kickMatch" width="1280" height="720" alt="" aria-hidden="true" />
+              <video id="kickScoreVideo" width="1280" height="720" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" aria-label="Isagi turns toward the goal frame-right, shoots and scores"></video>
+              <div class="pass-counter" id="passCounter" aria-hidden="true">PASSES <b>0 / 0</b></div>
+              <div class="kick-flag hidden-flag" id="kickFlag" aria-hidden="true">0m</div>
+              <button class="kick-play hidden" id="kickPlay" type="button">&#9654; Play the move</button>
             </div>
-            <p class="kick-caption" id="kickCaption"><b>How it works:</b> rarer answer = more passes. Tap-In is 1 short pass — Egoist strings 6 passes together and finishes with a shot on goal.</p>
+            <div class="kick-progress" aria-hidden="true"><i id="kickProgressFill"></i><span class="kick-end-mark" id="kickEndMark"></span></div>
+            <p class="kick-caption"><span id="kickCaption"><b>How it works:</b> rarer answer = more passes. Tap-In unlocks 1 pass &mdash; only an Egoist answer plays the full move.</span><button class="kick-replay hidden" id="kickReplay" type="button">Replay</button></p>
           </div>
           <div class="factbox hidden" id="factBox"><b id="factTitle">★ Egoist — fun fact</b><p id="factTxt"></p></div>
           <h3 class="sec">The full board — every valid answer</h3>
@@ -5015,6 +5040,8 @@ function renderTimer(){
   $("timerRing").classList.toggle("low", low);
 }
 function loadPrompt(){
+  stopKick();
+  warmKickVideo();
   state.locked = false;
   var p = state.dive[state.idx];
   var qm = $("qMode");
@@ -5075,210 +5102,644 @@ function submitAnswer(timedOut){
   $("askBlock").classList.add("hidden");
   $("revealBlock").classList.remove("hidden");
   updateStats();
-  playKick(pts, ans ? ans.tier : null);
+  playKick(pts, ans ? ans.tier : null, false, state.idx >= PROMPTS_PER_DIVE - 1);
   $("btnNext").focus();
 }
-/* ---------- passing animation ---------- */
+/* ---------- passing move clip ----------
+   One 10s clip (Isagi -> Bachira -> Chigiri -> Rin -> Isagi), chopped
+   by answer tier: playback freezes on the receiver in control after
+   the number of passes the answer earned. Timestamps measured
+   frame-by-frame from the clip, not equal splits:
+     pass 1 Isagi 11 -> Bachira 8 controlled 1.90s (freeze 2.05s)
+     pass 2 Bachira 8 -> Chigiri 4           3.85s (freeze 4.00s)
+     pass 3 Chigiri 4 -> Rin 10              5.95s (freeze 6.10s)
+     pass 4 Rin 10 -> Isagi 11 control       7.45s (freeze 7.60s)
+     Isagi wide control, goal frame-right    7.85s (World Class 8.05s)
+     glowing-eyes close-up 8.25s -> ends     9.96s
+   So Tap-In 1 pass, Squad Player 2, Star Striker 3, Newgen XI all 4,
+   World Class 4 + control, Egoist the full clip. A miss never starts.
+   Points and metres are unchanged (pts x 1.2m).
+
+   Last prompt, 7 of 7 (Daily and Random): after the earned passes,
+   the scoring continuation plays in full for any scoring tier so
+   the move ends in a goal past the diving goalkeeper; a miss gets
+   no passes and no goal.
+   Prompts 1-6 never play it. Continuity: the continuation starts
+   with Isagi 11 left, ball at his feet, goalkeeper 1 in the goal
+   frame-right; the passing clip hands over on its 7.85s wide
+   control frame with that same goal frame-right, and he turns and
+   shoots toward it, so the transition happens on that frame
+   (see SCORE_MATCH_T) with a 160ms crossfade. If the scoring clip
+   fails to load, the fallback ending plays Isagi's control and
+   glowing-eyes close-up (7.45s -> 9.96s) instead. */
 function kickMetersForPts(pts){ if(!pts) return 2; return Math.round(pts*1.2); }
-var PASS_COUNTS = {plankton:1, clever:2, schooler:4, rare:3, deep:5, egoist:6};
+var PASS_COUNTS = {plankton:1, clever:2, rare:3, schooler:4, deep:4, egoist:4};
 function passesFor(pts, tierKey){
   if(!pts) return 0;
   if(tierKey && PASS_COUNTS[tierKey]) return PASS_COUNTS[tierKey];
-  if(pts>=100) return 6; if(pts>=85) return 5; if(pts>=60) return 4;
-  if(pts>=30) return 3; if(pts>=15) return 2; return 1;
+  if(pts>=60) return 4; if(pts>=30) return 3; if(pts>=15) return 2; return 1;
 }
-var PLAYER_ROWS = [
-"....HHHH....",
-"...SSSSSS...",
-"...SSSSSS...",
-"....SSSS....",
-"..TTTTTTTT..",
-".STTTTTTTTS.",
-".STTTTTTTTS.",
-"...TTTTTT...",
-"...PPPPPP...",
-"...PP..PP...",
-"...PP..PP...",
-"...LL..LL...",
-"...LL..LL...",
-"...LL..LL...",
-"..BBB..BBB..",
-"..BBB..BBB.."
-];
-function playerSVG(shirt, size){
-  var h = Math.round(size * 48 / 36);
-  return "<svg class='pix' width='" + size + "' height='" + h + "' viewBox='0 0 36 48' aria-hidden='true'>"
-    + "<circle cx='18' cy='7' r='5.6' fill='#f0c08a'/>"
-    + "<path d='M12.4 7 a5.6 5.6 0 0 1 11.2 0 l0 -1.6 a5.6 4.4 0 0 0 -11.2 0 z' fill='#101820'/>"
-    + "<path d='M11 15 q7 -3.4 14 0 l2.6 9.4 -4.4 1.4 -1 -4.6 v8.6 h-8.4 v-8.6 l-1 4.6 -4.4 -1.4 z' fill='" + shirt + "'/>"
-    + "<rect x='13.8' y='29.4' width='8.4' height='5.6' rx='1.4' fill='#0b1e3a'/>"
-    + "<path d='M15.4 35 v8.4 M20.6 35 v8.4' stroke='#f0c08a' stroke-width='3.4' stroke-linecap='round'/>"
-    + "<path d='M12.8 45.4 h5.4 M18.8 45.4 h5.4' stroke='#050b16' stroke-width='3.2' stroke-linecap='round'/>"
-    + "</svg>";
+var CLIP_PASS_MARKS = [1.90, 3.85, 5.95, 7.45];
+var CLIP_END = {plankton:2.05, clever:4.00, rare:6.10, schooler:7.60, deep:8.05, egoist:9.96};
+var CLIP_DURATION = 10;
+var SCORE_PLACEHOLDER_START = 7.45, SCORE_PLACEHOLDER_END = 9.96;
+/* The clips ship as separate files, never inlined into this page:
+   passing-move.mp4 (1280x720, 3.4MB) and scoring-move.mp4
+   (1280x720, 2.7MB) at native resolution, never downscaled, so
+   the jersey numbers stay sharp: Isagi 11, Bachira 8, Chigiri 4,
+   Rin 10, and the red-kit goalkeeper 1 in the frame-right goal
+   who dives full-stretch and is beaten top corner.
+   passing-poster.jpg and scoring-poster.jpg are the two clips'
+   first frames at 1280x720.
+   Two layouts are supported so the same page works everywhere it is
+   published: the files beside this page, or under the assets folder
+   (this artifact). The folder name is built in pieces so single-file
+   exporters leave these references external instead of embedding
+   megabytes of video as data URIs.
+
+   GitHub Pages delivery: the binary clips/posters cannot be pushed
+   through the text-only push tool, so beside this page at the repo
+   root they also ship as base64 text — passing-move.b64.part00-03,
+   scoring-move.b64.part00-02, passing-poster.b64 and
+   scoring-poster.b64. When no direct poster answers in either
+   layout (the GitHub Pages case), the loader fetches those text
+   files in parallel during idle time, concatenates each clip's
+   parts in order, base64-decodes in chunks to a video/mp4 Blob and
+   points the videos at cached object URLs; posters become
+   data:image/jpeg;base64 URLs. Direct files always win where they
+   exist, so this artifact preview is unchanged. Blob URLs are
+   cached for Replay and later prompts and never revoked during the
+   session. Any fetch/decode failure leaves the poster/gradient
+   fallback in place with no console errors and no layout shift
+   (the stage already reserves its 16:9 box). */
+var KICK_FILES = { pass:"passing-move.mp4", score:"scoring-move.mp4", poster:"passing-poster.jpg", scorePoster:"scoring-poster.jpg" };
+var KICK_CHUNKS = {
+  pass:["passing-move.b64.part00","passing-move.b64.part01","passing-move.b64.part02","passing-move.b64.part03"],
+  score:["scoring-move.b64.part00","scoring-move.b64.part01","scoring-move.b64.part02"],
+  poster:["passing-poster.b64"],
+  scorePoster:["scoring-poster.b64"]
+};
+/* Wide control frame in the passing clip: Isagi 11 left-centre,
+   ball at his feet, goal frame-right behind him — matching the
+   scoring clip's opening framing. The last-prompt transition
+   happens on this frame so he turns and shoots toward that same
+   goal — direction and framing match across the cut. */
+var SCORE_MATCH_T = 7.85;
+var KICK_ASSET_DIR = "assets" + "/";
+var kickBase = null;        /* "" (beside the page) or KICK_ASSET_DIR */
+var kickMode = null;        /* "direct" | "chunk" | "fallback" */
+var kickSources = { pass:null, score:null, poster:null, scorePoster:null };
+var kickSourcePromise = null;
+var kickChunkPromise = null;
+function kickProbe(url){
+  /* Probe with the poster image itself: image loads work in every
+     host (including sandboxed frames that block fetch), and the
+     winning probe doubles as the poster's cache warm-up. */
+  return new Promise(function(resolve){
+    var img = new Image(), done = false;
+    function fin(ok){ if(done) return; done = true; resolve(ok); }
+    img.onload = function(){ fin(true); };
+    img.onerror = function(){ fin(false); };
+    setTimeout(function(){ fin(false); }, 1600);
+    img.src = url;
+  });
 }
-var kickRaf = null, passAnimToken = 0;
-function playKick(pts, tierKey){
-  var ball = $("kickBall"), pitch = $("kickPitch"), distEl = $("kickDist"), labelEl = $("kickLabel"), flag = $("kickFlag"), cap = $("kickCaption");
-  var playersEl = $("passPlayers"), counterEl = $("passCounter"), countEl = $("passCount");
-  if(!ball || !pitch) return;
+function isKickDecodedSource(url){
+  return !!url && (url.indexOf("blob:") === 0 || url.indexOf("data:") === 0);
+}
+function setDirectKickSources(base){
+  kickBase = base;
+  ["pass","score","poster","scorePoster"].forEach(function(key){
+    /* A decoded Blob/data source already in hand always stays. */
+    if(!isKickDecodedSource(kickSources[key])) kickSources[key] = base + KICK_FILES[key];
+  });
+}
+function cleanKickBase64(text){
+  var clean = String(text || "").replace(/\s+/g, "");
+  var comma = clean.indexOf(",");
+  if(clean.indexOf("data:") === 0 && comma !== -1) clean = clean.slice(comma + 1);
+  if(!clean || clean.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) return null;
+  return clean;
+}
+function fetchKickText(url){
+  if(typeof fetch !== "function") return Promise.reject(new Error("fetch unavailable"));
+  return fetch(url, { cache:"default" }).then(function(res){
+    if(!res || !res.ok) throw new Error("chunk fetch failed");
+    return res.text();
+  });
+}
+function decodeKickVideo(base64){
+  /* Decode in slices (a multiple of 4, so every slice but the last
+     is padding-free) instead of one multi-megabyte binary string. */
+  var parts = [], sliceSize = 262144;
+  for(var i = 0; i < base64.length; i += sliceSize){
+    var binary = atob(base64.slice(i, i + sliceSize));
+    var bytes = new Uint8Array(binary.length);
+    for(var j = 0; j < binary.length; j++) bytes[j] = binary.charCodeAt(j);
+    parts.push(bytes);
+  }
+  return new Blob(parts, { type:"video/mp4" });
+}
+function loadKickChunkAsset(key){
+  if(isKickDecodedSource(kickSources[key])) return Promise.resolve(kickSources[key]);
+  /* All parts fetch in parallel; Promise.all keeps their order, so
+     concatenation is part00, part01, ... exactly as split. */
+  return Promise.all(KICK_CHUNKS[key].map(fetchKickText)).then(function(texts){
+    var base64 = cleanKickBase64(texts.join(""));
+    if(!base64) return null;
+    if(key === "poster" || key === "scorePoster")
+      return "data:image/jpeg;base64," + base64;
+    return URL.createObjectURL(decodeKickVideo(base64));
+  }).catch(function(){ return null; });
+}
+function loadKickChunks(){
+  if(kickChunkPromise) return kickChunkPromise;
+  var keys = ["pass","score","poster","scorePoster"];
+  kickChunkPromise = Promise.all(keys.map(function(key){
+    return loadKickChunkAsset(key).then(function(source){
+      if(source) kickSources[key] = source;
+      return source;
+    });
+  })).then(function(){
+    if(kickSources.pass || kickSources.score) kickMode = "chunk";
+    return kickSources;
+  }).catch(function(){ return kickSources; });
+  return kickChunkPromise;
+}
+function resolveKickSources(){
+  if(kickSourcePromise) return kickSourcePromise;
+  function probeDirect(){
+    /* Assets folder first: that is this artifact's layout, so the
+       common case resolves with no failed request and keeps using
+       the direct files. Then the files beside the page. */
+    return kickProbe(KICK_ASSET_DIR + KICK_FILES.poster).then(function(inAssets){
+      if(inAssets){
+        kickMode = "direct";
+        setDirectKickSources(KICK_ASSET_DIR);
+        return true;
+      }
+      return kickProbe(KICK_FILES.poster).then(function(beside){
+        if(beside){
+          kickMode = "direct";
+          setDirectKickSources("");
+          return true;
+        }
+        return false;
+      });
+    });
+  }
+  var hostname = (typeof location !== "undefined" && location.hostname) || "";
+  if(/(^|\.)github\.io$/i.test(hostname)){
+    /* GitHub Pages is the chunk layout by construction — the binary
+       clips were never pushed there — so decode the text chunks
+       straight away with no doomed direct-file probes. Only if the
+       chunks fail do we probe for direct files as a last resort. */
+    kickBase = "";
+    kickSourcePromise = loadKickChunks().then(function(){
+      if(kickSources.pass) return kickSources;
+      return probeDirect().then(function(found){
+        if(!found && kickMode !== "chunk") kickMode = "fallback";
+        return kickSources;
+      });
+    }).catch(function(){
+      if(!kickMode) kickMode = "fallback";
+      return kickSources;
+    });
+    return kickSourcePromise;
+  }
+  /* Everywhere else direct files win; if neither direct poster
+     answers (e.g. a custom-domain Pages publish), decode the
+     base64 text chunks beside the page instead. */
+  kickSourcePromise = probeDirect().then(function(found){
+    if(found) return kickSources;
+    kickBase = "";
+    return loadKickChunks().then(function(){
+      if(kickMode !== "chunk") kickMode = "fallback";
+      return kickSources;
+    });
+  }).catch(function(){
+    if(!kickMode) kickMode = "fallback";
+    return kickSources;
+  });
+  return kickSourcePromise;
+}
+function applyKickPoster(){
+  var poster = $("kickPoster");
+  if(poster && kickSources.poster && poster.getAttribute("src") !== kickSources.poster)
+    poster.src = kickSources.poster;
+}
+function applyKickSources(){
+  var v = $("kickVideo"), sv = $("kickScoreVideo");
+  applyKickPoster();
+  if(v){
+    if(kickSources.poster && v.getAttribute("poster") !== kickSources.poster) v.poster = kickSources.poster;
+    if(kickSources.pass && v.getAttribute("src") !== kickSources.pass) v.src = kickSources.pass;
+  }
+  if(sv){
+    if(kickSources.scorePoster && sv.getAttribute("poster") !== kickSources.scorePoster) sv.poster = kickSources.scorePoster;
+    if(kickSources.score && sv.getAttribute("src") !== kickSources.score) sv.src = kickSources.score;
+  }
+  var match = $("kickMatch");
+  if(match && kickSources.scorePoster && match.getAttribute("src") !== kickSources.scorePoster)
+    match.src = kickSources.scorePoster;
+}
+function ensureKickSources(done){
+  resolveKickSources().then(function(){
+    applyKickSources();
+    if(done) done();
+  });
+}
+function clipEndFor(pts, tierKey){
+  if(!pts) return 0.05;
+  if(tierKey && CLIP_END[tierKey]) return CLIP_END[tierKey];
+  if(pts>=100) return CLIP_END.egoist; if(pts>=85) return CLIP_END.deep;
+  if(pts>=60) return CLIP_END.schooler; if(pts>=30) return CLIP_END.rare;
+  if(pts>=15) return CLIP_END.clever; return CLIP_END.plankton;
+}
+var kickRaf = null, passAnimToken = 0, kickState = null, kickWarmed = false;
+function stopKick(){
+  passAnimToken++;
+  if(kickRaf) cancelAnimationFrame(kickRaf);
+  var v = $("kickVideo"), sv = $("kickScoreVideo");
+  if(v && !v.paused) v.pause();
+  if(sv){
+    if(!sv.paused) sv.pause();
+    sv.classList.remove("kick-on");
+    sv.setAttribute("aria-hidden", "true");
+  }
+  var match = $("kickMatch");
+  if(match) match.classList.remove("kick-on");
+}
+/* Resolve/decode and buffer both clips ahead of the reveal — on
+   home-screen idle, or as soon as a prompt starts if the player
+   jumps straight in — so the reveal plays instantly instead of
+   stalling on the first pass, and the last-prompt scoring segment
+   is ready to crossfade into. Sources stay cached afterwards. */
+function warmKickVideo(){
+  if(kickWarmed) return;
+  var v = $("kickVideo");
+  if(!v) return;
+  kickWarmed = true;
+  ensureKickSources(function(){
+    if(kickSources.pass){
+      v.preload = "auto";
+      try{ v.load(); }catch(e){}
+    }
+    var sv = $("kickScoreVideo");
+    if(sv && kickSources.score){
+      sv.preload = "auto";
+      try{ sv.load(); }catch(e){}
+    }
+  });
+}
+function scheduleKickPreload(){
+  if(window.requestIdleCallback) window.requestIdleCallback(warmKickVideo, { timeout:2500 });
+  else setTimeout(warmKickVideo, 1200);
+}
+function replayKick(){
+  if(kickState) playKick(kickState.pts, kickState.tierKey, true, kickState.isLast);
+}
+function playKick(pts, tierKey, forcePlay, isLast){
+  var video = $("kickVideo"), scoreVideo = $("kickScoreVideo"), wrap = $("kickVideoWrap"),
+      distEl = $("kickDist"), labelEl = $("kickLabel"), flag = $("kickFlag"), cap = $("kickCaption");
+  var counterEl = $("passCounter"), countEl = $("passCount"),
+      fillEl = $("kickProgressFill"), endMark = $("kickEndMark"),
+      playBtn = $("kickPlay"), replayBtn = $("kickReplay");
+  if(!video || !wrap) return;
   var meters = kickMetersForPts(pts);
   var passes = passesFor(pts, tierKey);
-  var isGoal = !!(pts && tierKey === "egoist");
-  var labels = {plankton:"Tap-In — 1 pass", clever:"Squad Player — 2 passes", schooler:"Newgen XI — 4 passes", rare:"Star Striker — 3 passes", deep:"World Class — 5 passes", egoist:"EGOIST — 6 passes + shot!"};
+  var end = clipEndFor(pts, tierKey);
+  var isFull = !!(pts && tierKey === "egoist");
+  var isControl = !!(pts && tierKey === "deep");
+  var wantsGoal = !!(pts && isLast); /* miss on the last prompt: no goal */
+  /* Last prompt, non-Egoist: the passing segment hands over on the
+     7.85s wide control frame. Tiers that already reach Isagi
+     (Newgen XI 7.60s, World Class 8.05s) play to that frame;
+     lower tiers freeze on their earned pass, then crossfade
+     through the matching control frame into the scoring clip, so
+     the goal is always the one frame-right behind him. Egoist
+     keeps the full clip and glowing-eyes close-up, then cuts to
+     the wide scoring shot as a deliberate beat. */
+  var passTarget = (wantsGoal && !isFull && end >= CLIP_PASS_MARKS[3]) ? SCORE_MATCH_T : end;
+  kickState = {pts:pts, tierKey:tierKey, isLast:!!isLast};
+  var labels = {plankton:"Tap-In — 1 pass", clever:"Squad Player — 2 passes", rare:"Star Striker — 3 passes",
+    schooler:"Newgen XI — 4 passes", deep:"World Class — 4 passes + control", egoist:"EGOIST — full move!"};
   var caps = {
-    plankton:"<b>1 pass · 12m — tap-in range.</b> One short pass and the move is over. Correct, but everyone names that one — go rarer to build a longer move.",
-    clever:"<b>2 passes · 18m.</b> Two players link up and nudge the ball up the pitch — past the first thought, but still in your own half.",
-    schooler:"<b>4 passes · 72m.</b> A four-pass move most players never build — because most players never name that answer.",
-    rare:"<b>3 passes · 36m.</b> Three passes, three players, and the move is driving up the pitch now.",
-    deep:"<b>5 passes · 102m.</b> Five passes deep into the opposition half. Deep manga knowledge, strung together player to player.",
-    egoist:"<b>6 passes · 120m — GOAL!</b> Six passes the full length of the pitch, and the last Egoist finishes it with a shot on goal."
+    plankton:"<b>1 pass · 12m.</b> Isagi finds Bachira and the move stops there — correct, but everyone names that one. Go rarer to unlock more passes.",
+    clever:"<b>2 passes · 18m.</b> Isagi to Bachira to Chigiri, then it freezes. Past the first thought, but the move is still building.",
+    rare:"<b>3 passes · 36m.</b> Chigiri feeds Rin and the move is driving up the pitch now — one more pass was there for a rarer answer.",
+    schooler:"<b>4 passes · 72m.</b> Rin slides it back to Isagi: all four passes, a move most players never build because most players never name that answer.",
+    deep:"<b>4 passes + control · 102m.</b> Isagi takes Rin&rsquo;s pass in stride and looks up at goal. Only an Egoist answer unlocks what happens next.",
+    egoist:"<b>Full move · 120m.</b> Four passes, the control, and Isagi&rsquo;s glowing-eyes close-up — the whole clip, because almost nobody pulls that answer."
   };
-  labelEl.textContent = pts ? (labels[tierKey] || "Team move") : "No passes — scuffed it";
-  if(cap) cap.innerHTML = pts ? (caps[tierKey] || caps.schooler) : "<b>0 passes · 2m — scuffed it.</b> Wrong, unlisted or timed out, so the first pass never gets going and the ball dies at the first player's feet.";
-  if(flag){ flag.textContent = isGoal ? "GOAL! " + meters + "m" : meters + "m"; flag.classList.add("hidden-flag"); }
-  pitch.classList.remove("kick-flash");
-  if(ball.getAnimations) ball.getAnimations().forEach(function(a){ a.cancel(); });
-  ball.style.transform = "";
-  distEl.textContent = "0m";
+  labelEl.textContent = pts ? (labels[tierKey] || "Team move") : "No passes — move never starts";
+  if(cap){
+    cap.innerHTML = pts ? (caps[tierKey] || caps.schooler)
+      : "<b>0 passes.</b> Wrong, unlisted or timed out, so Isagi never gets the move going. The board below shows the answers that would have unlocked it.";
+    if(wantsGoal) cap.innerHTML += " <b>Last prompt:</b> however many passes you earned, Isagi finishes it — shoots and scores.";
+    else if(isLast && !pts) cap.innerHTML += " <b>Last prompt:</b> no passes, no goal.";
+  }
+  if(flag){ flag.textContent = wantsGoal ? "GOAL! · " + meters + "m" : (isFull ? "FULL MOVE · " + meters + "m" : (pts ? meters + "m" : "0 PASSES")); flag.classList.add("hidden-flag"); }
+  if(endMark) endMark.style.left = (end / CLIP_DURATION * 100).toFixed(1) + "%";
+  wrap.classList.remove("kick-flash");
+  if(playBtn){ playBtn.classList.add("hidden"); playBtn.onclick = replayKick; }
+  if(replayBtn){ replayBtn.classList.add("hidden"); replayBtn.onclick = replayKick; }
+  video.muted = true;
+  if(scoreVideo){
+    scoreVideo.muted = true;
+    scoreVideo.classList.remove("kick-on");
+    scoreVideo.setAttribute("aria-hidden", "true");
+    if(!scoreVideo.paused) scoreVideo.pause();
+  }
+  var matchEl = $("kickMatch");
+  if(matchEl) matchEl.classList.remove("kick-on");
   if(kickRaf) cancelAnimationFrame(kickRaf);
   var token = ++passAnimToken;
-  function setCounter(done, total, finished){
+  var lastDone = -1, lastFinished = false;
+  function setCounter(done, finished){
+    var suffix = finished && wantsGoal ? " · GOAL!" : (finished && isFull ? " · FULL MOVE" : (finished && isControl ? " + CONTROL" : ""));
     if(counterEl){
-      counterEl.innerHTML = total ? ("PASS <b>" + done + " / " + total + "</b>" + (finished && isGoal ? " · GOAL!" : "")) : "PASSES <b>0</b>";
+      counterEl.innerHTML = pts ? ("PASS <b>" + done + " / " + passes + "</b>" + suffix) : "PASSES <b>0</b>";
       counterEl.classList.toggle("done", !!finished);
     }
     if(countEl){
-      countEl.textContent = total ? ("PASS " + done + " / " + total + (finished && isGoal ? " + GOAL" : "")) : "PASS 0 / 0";
+      countEl.textContent = pts ? ("PASS " + done + " / " + passes + suffix) : "PASS 0 / 0";
       countEl.classList.toggle("done", !!finished);
     }
+    /* A small broadcast-style pop the moment a pass completes (and
+       when the verdict suffix lands), synced to the receiver's
+       control frame in CLIP_PASS_MARKS. */
+    if(pts && lastDone >= 0 && (done > lastDone || (finished && !lastFinished))){
+      [counterEl, countEl].forEach(function(el){
+        if(!el) return;
+        el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+      });
+    }
+    lastDone = done; lastFinished = !!finished;
   }
-  setCounter(0, passes, false);
-  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  requestAnimationFrame(function(){
+  function renderAt(t, finished){
+    var done = 0;
+    for(var i=0;i<CLIP_PASS_MARKS.length;i++) if(t >= CLIP_PASS_MARKS[i] - 0.001) done = i + 1;
+    if(finished) done = passes;
+    setCounter(Math.min(done, passes), finished);
+    distEl.textContent = (finished ? meters : Math.min(meters, Math.round(meters * Math.min(1, end ? t / end : 1)))) + "m";
+    if(fillEl) fillEl.style.width = Math.min(100, t / CLIP_DURATION * 100).toFixed(1) + "%";
+  }
+  function finish(finalT){
     if(token !== passAnimToken) return;
-    var pitchW = pitch.clientWidth || 600;
-    var ballSize = ball.offsetWidth || 30;
-    var startX = 12;
-    var maxTravel = Math.max(30, pitchW - startX - ballSize - 6);
-    var travel = pts ? Math.round((meters/120) * maxTravel) : 14;
-    var finalX = startX + travel;
-    /* feet positions the ball visits: one per player, plus the goal for the Egoist shot */
-    var passEndX = isGoal ? startX + Math.round(travel * 0.84) : finalX;
-    var feet = [], i;
-    if(pts){
-      for(i = 0; i <= passes; i++) feet.push(startX + Math.round((passEndX - startX) * i / passes));
+    if(!video.paused) video.pause();
+    if(scoreVideo && !scoreVideo.paused) scoreVideo.pause();
+    /* Freeze where playback stopped; only nudge to the exact mark if
+       we somehow stopped well short of it, so the freeze frame never
+       visibly jumps or rebuffers. */
+    if(finalT != null && Math.abs(video.currentTime - finalT) > 0.09){ try{ video.currentTime = finalT; }catch(e){} }
+    renderAt(finalT != null ? finalT : end, true);
+    if(flag) flag.classList.remove("hidden-flag");
+    if(replayBtn && pts) replayBtn.classList.remove("hidden");
+    if(pts >= 85 || wantsGoal){ wrap.classList.add("kick-flash"); setTimeout(function(){ wrap.classList.remove("kick-flash"); }, 750); }
+  }
+  function fallback(){
+    if(token !== passAnimToken) return;
+    /* Poster stays up behind the videos; counter and caption still
+       tell the whole story, and Next/board are never blocked. */
+    video.classList.remove("kick-on");
+    if(scoreVideo){ scoreVideo.classList.remove("kick-on"); scoreVideo.setAttribute("aria-hidden", "true"); }
+    if(matchEl) matchEl.classList.remove("kick-on");
+    renderAt(end, true);
+    if(flag) flag.classList.remove("hidden-flag");
+    if(playBtn) playBtn.classList.add("hidden");
+    if(replayBtn) replayBtn.classList.add("hidden");
+  }
+  /* If a direct clip turns out to be unavailable (poster answered
+     but the mp4 did not), decode the base64 text chunks next; if
+     those are absent too and the layout guess may have been wrong
+     (e.g. probing was blocked), retry the other direct layout once
+     before giving up to the poster. A decoded Blob that still
+     errors goes straight to the fallback. */
+  var triedChunks = isKickDecodedSource(kickSources.pass);
+  var retriedLayout = false;
+  function retryOtherLayout(){
+    if(token !== passAnimToken) return;
+    if(!retriedLayout && kickBase !== null && !isKickDecodedSource(kickSources.pass)){
+      retriedLayout = true;
+      setDirectKickSources(kickBase === "" ? KICK_ASSET_DIR : "");
+      kickWarmed = false;
+      applyKickSources();
+      try{ video.load(); }catch(e){}
+      if(scoreVideo && kickSources.score){ try{ scoreVideo.load(); }catch(e){} }
+      begin();
+      return;
+    }
+    fallback();
+  }
+  function onVideoError(){
+    if(token !== passAnimToken) return;
+    if(!triedChunks){
+      triedChunks = true;
+      loadKickChunks().then(function(){
+        if(token !== passAnimToken) return;
+        if(isKickDecodedSource(kickSources.pass)){
+          applyKickSources();
+          try{ video.load(); }catch(e){}
+          if(scoreVideo && kickSources.score){ try{ scoreVideo.load(); }catch(e){} }
+          begin();
+        } else {
+          retryOtherLayout();
+        }
+      });
+      return;
+    }
+    retryOtherLayout();
+  }
+  video.onerror = onVideoError;
+  var reduced = !forcePlay && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Counter starts clean the moment the verdict lands, even while
+     the clip sources are still resolving. */
+  if(pts) renderAt(0, false); else renderAt(end, true);
+  /* Seek, then call back once the target frame is actually on
+     screen (with a timeout so a slow buffer never stalls the
+     reveal). This is what keeps Replay and the next prompt from
+     flashing the previous move's end frame. */
+  function seekThen(v, t, cb){
+    var called = false;
+    function go(){ if(called) return; called = true; if(token === passAnimToken) cb(); }
+    if(v.readyState >= 2 && Math.abs(v.currentTime - t) < 0.03 && !v.seeking){ go(); return; }
+    v.addEventListener("seeked", go, { once:true });
+    setTimeout(go, 850);
+    try{ v.currentTime = t; }catch(e){ go(); }
+  }
+  function showStill(){
+    /* No autoplay: freeze on the frame the answer earned (the start
+       frame for a miss, the celebration for a last-prompt goal) and
+       let the player press play if they want the move. Each still
+       fades in only once its frame has seeked in, so reduced-motion
+       and miss reveals never pop or flash black. */
+    video.pause();
+    var stillT = wantsGoal ? SCORE_MATCH_T : end;
+    seekThen(video, stillT, function(){ video.classList.add("kick-on"); });
+    if(wantsGoal && scoreVideo && kickSources.score){
+      scoreVideo.pause();
+      scoreVideo.onerror = function(){
+        scoreVideo.classList.remove("kick-on");
+        scoreVideo.setAttribute("aria-hidden", "true");
+      };
+      var scoreStillT = (isFinite(scoreVideo.duration) && scoreVideo.duration > 0.6)
+        ? scoreVideo.duration - 0.3 : 4.4;
+      seekThen(scoreVideo, scoreStillT, function(){
+        if(scoreVideo.error) return;
+        scoreVideo.classList.add("kick-on");
+        scoreVideo.setAttribute("aria-hidden", "false");
+      });
+    }
+    renderAt(stillT, true);
+    if(flag) flag.classList.remove("hidden-flag");
+    if(replayBtn) replayBtn.classList.add("hidden");
+    if(playBtn && pts && reduced) playBtn.classList.remove("hidden");
+  }
+  function playFrom(v, onBlocked, onPlaying){
+    function reveal(){
+      if(token !== passAnimToken) return;
+      if(onPlaying) onPlaying();
+      else v.classList.add("kick-on");
+    }
+    v.addEventListener("playing", reveal, { once:true });
+    var pr = null;
+    try{ pr = v.play(); }catch(e){ pr = null; }
+    if(pr && pr.catch) pr.catch(function(){
+      if(token !== passAnimToken) return;
+      v.removeEventListener("playing", reveal);
+      if(onBlocked) onBlocked();
+      else if(playBtn) playBtn.classList.remove("hidden");
+    });
+  }
+  var scoreSettled = false;
+  function startScorePlaceholder(){
+    if(token !== passAnimToken || scoreSettled) return;
+    scoreSettled = true;
+    /* Scoring clip unavailable: the passing clip's own control and
+       glowing-eyes close-up finish the move instead. The frozen
+       passing frame stays up until the seek lands, so even this
+       fallback never flashes black. */
+    if(scoreVideo){
+      if(!scoreVideo.paused) scoreVideo.pause();
+      scoreVideo.classList.remove("kick-on");
+      scoreVideo.setAttribute("aria-hidden", "true");
+    }
+    if(matchEl) matchEl.classList.remove("kick-on");
+    video.classList.add("kick-on");
+    var from = Math.max(end, SCORE_PLACEHOLDER_START);
+    if(from >= SCORE_PLACEHOLDER_END - 0.02){ finish(SCORE_PLACEHOLDER_END); return; }
+    seekThen(video, from, function(){
+      playFrom(video);
+      (function loop(){
+        if(token !== passAnimToken) return;
+        if(video.ended || video.currentTime >= SCORE_PLACEHOLDER_END - 0.015){ finish(SCORE_PLACEHOLDER_END); return; }
+        setCounter(passes, false);
+        distEl.textContent = meters + "m";
+        if(fillEl) fillEl.style.width = Math.min(100, video.currentTime / CLIP_DURATION * 100).toFixed(1) + "%";
+        kickRaf = requestAnimationFrame(loop);
+      })();
+    });
+  }
+  var scoreChunkTried = false;
+  function startScoreSegment(){
+    if(token !== passAnimToken) return;
+    if(!scoreVideo || !kickSources.score){ startScorePlaceholder(); return; }
+    /* Direct scoring clip unavailable but chunks may be: decode
+       those once before settling for the placeholder ending. */
+    if(scoreVideo.error && !scoreChunkTried && !isKickDecodedSource(kickSources.score)){
+      scoreChunkTried = true;
+      loadKickChunks().then(function(){
+        if(token !== passAnimToken || scoreSettled) return;
+        if(isKickDecodedSource(kickSources.score)){
+          applyKickSources();
+          try{ scoreVideo.load(); }catch(e){}
+          startScoreSegment();
+        } else {
+          startScorePlaceholder();
+        }
+      });
+      return;
+    }
+    scoreVideo.onerror = startScorePlaceholder;
+    if(!video.paused) video.pause();
+    /* Continuity: the scoring clip opens on the same wide framing
+       as the passing clip's 7.85s control frame. Tiers that froze
+       earlier crossfade
+       through that exact frame first (160ms), tiers already there
+       — and the Egoist close-up — crossfade straight into the
+       playing scoring clip over the frozen frame. No black flash,
+       and the goal stays frame-right where the move left it. */
+    var needsMatch = !isFull && end < CLIP_PASS_MARKS[3];
+    var fillBase = isFull ? end : SCORE_MATCH_T;
+    function playScore(){
+      if(token !== passAnimToken || scoreSettled) return;
+      seekThen(scoreVideo, 0, function(){
+        if(scoreSettled || scoreVideo.error){ startScorePlaceholder(); return; }
+        playFrom(scoreVideo, startScorePlaceholder, function(){
+          if(scoreSettled) return;
+          scoreVideo.classList.add("kick-on");
+          scoreVideo.setAttribute("aria-hidden", "false");
+        });
+        (function loop(){
+          if(token !== passAnimToken) return;
+          var dur = scoreVideo.duration;
+          if(scoreVideo.ended || (isFinite(dur) && dur > 0 && scoreVideo.currentTime >= dur - 0.05)){
+            if(fillEl) fillEl.style.width = "100%";
+            finish(null);
+            return;
+          }
+          setCounter(passes, false);
+          distEl.textContent = meters + "m";
+          if(fillEl && isFinite(dur) && dur > 0)
+            fillEl.style.width = Math.min(100, (fillBase + (CLIP_DURATION - fillBase) * scoreVideo.currentTime / dur) / CLIP_DURATION * 100).toFixed(1) + "%";
+          kickRaf = requestAnimationFrame(loop);
+        })();
+      });
+    }
+    if(needsMatch && matchEl){
+      if(fillEl) fillEl.style.width = (SCORE_MATCH_T / CLIP_DURATION * 100).toFixed(1) + "%";
+      matchEl.classList.add("kick-on");
+      setTimeout(playScore, 170);
     } else {
-      feet = [startX, startX + 56];
+      playScore();
     }
-    /* render the pixel players */
-    var playerCount = feet.length;
-    var playerDivs = [];
-    if(playersEl){
-      var ph = "";
-      for(i = 0; i < playerCount; i++){
-        var isLast = i === playerCount - 1;
-        var shirt = isGoal && isLast ? "#ffd23f" : (isLast && pts >= 85 ? "#ff8a5c" : "#2470ff");
-        ph += "<div class='pass-player' data-pi='"+i+"' style='left:" + (feet[i] + ballSize/2) + "px'>" + playerSVG(shirt, pitchW < 480 ? 26 : 31) + "<span class='p-num'>" + (i+1) + "</span></div>";
-      }
-      playersEl.innerHTML = ph;
-      playerDivs = playersEl.querySelectorAll(".pass-player");
-    }
-    function markPlayer(idx, cls){
-      for(var j = 0; j < playerDivs.length; j++){
-        playerDivs[j].classList.toggle("has-ball", j === idx);
-        if(j === idx && cls){ playerDivs[j].classList.remove(cls); void playerDivs[j].offsetWidth; playerDivs[j].classList.add(cls); }
-      }
-    }
-    if(flag) flag.style.left = Math.min(pitchW - 74, finalX + 4) + "px";
-    markPlayer(0, null);
-    ball.style.transform = "translate(" + startX + "px,0px) rotate(0deg)";
-    function finishMove(){
+  }
+  function begin(){
+    if(token !== passAnimToken) return;
+    /* No source at all (chunk fetch/decode failed): poster fallback. */
+    if(!kickSources.pass){ fallback(); return; }
+    if(video.error){ onVideoError(); return; }
+    if(reduced || !pts){ showStill(); return; }
+    renderAt(0, false);
+    function start(){
       if(token !== passAnimToken) return;
-      distEl.textContent = meters + "m";
-      setCounter(passes, passes, true);
-      markPlayer(playerCount - 1, null);
-      if(flag) flag.classList.remove("hidden-flag");
-      if(pts >= 85){ pitch.classList.add("kick-flash"); setTimeout(function(){ pitch.classList.remove("kick-flash"); }, 750); }
+      /* Fade back to the poster (the clip's first frame) while
+         seeking to zero, then fade the playing clip in over the
+         identical frame: Replay and repeat prompts start clean. */
+      video.classList.remove("kick-on");
+      seekThen(video, 0, function(){
+        playFrom(video);
+        (function loop(){
+          if(token !== passAnimToken) return;
+          if(video.ended || video.currentTime >= passTarget - 0.015){
+            if(wantsGoal){ if(!video.paused) video.pause(); renderAt(passTarget, false); startScoreSegment(); }
+            else finish(end);
+            return;
+          }
+          renderAt(video.currentTime, false);
+          kickRaf = requestAnimationFrame(loop);
+        })();
+      });
     }
-    if(reduced){
-      ball.style.transform = "translate(" + finalX + "px,0px) rotate(360deg)";
-      finishMove();
-      return;
-    }
-    if(!pts){
-      ball.animate([
-        {transform:"translate(" + startX + "px,0px) rotate(0deg)"},
-        {transform:"translate(" + (startX + 9) + "px,-6px) rotate(120deg)"},
-        {transform:"translate(" + finalX + "px,0px) rotate(200deg)"}
-      ], {duration:420, easing:"ease-out", fill:"forwards"});
-      var mStart = null;
-      (function mStep(ts){
-        if(token !== passAnimToken) return;
-        if(!mStart) mStart = ts;
-        var mp = Math.min(1, (ts - mStart)/420);
-        distEl.textContent = Math.round(meters * mp) + "m";
-        if(mp < 1) kickRaf = requestAnimationFrame(mStep); else finishMove();
-      })(performance.now());
-      return;
-    }
-    var segMs = 430;
-    function runDist(fromM, toM, dur, done){
-      var s = null;
-      function st(ts){
-        if(token !== passAnimToken) return;
-        if(!s) s = ts;
-        var p = dur ? Math.min(1, (ts - s)/dur) : 1;
-        distEl.textContent = Math.round(fromM + (toM - fromM) * p) + "m";
-        if(p < 1) kickRaf = requestAnimationFrame(st); else if(done) done();
-      }
-      kickRaf = requestAnimationFrame(st);
-    }
-    function runSegment(i){
-      if(token !== passAnimToken) return;
-      if(i >= passes){ if(isGoal) runShot(); else finishMove(); return; }
-      setCounter(i + 1, passes, false);
-      markPlayer(i, "kicking");
-      var fromX = feet[i], toX = feet[i+1];
-      var fromM = Math.round(meters * (isGoal ? 0.84 : 1) * i / passes);
-      var toM = Math.round(meters * (isGoal ? 0.84 : 1) * (i + 1) / passes);
-      var anim = ball.animate([
-        {transform:"translate(" + fromX + "px,0px) rotate(" + (i * 240) + "deg)", offset:0},
-        {transform:"translate(" + Math.round((fromX + toX)/2) + "px,-15px) rotate(" + (i * 240 + 130) + "deg)", offset:0.55},
-        {transform:"translate(" + toX + "px,0px) rotate(" + ((i + 1) * 240) + "deg)", offset:1}
-      ], {duration:segMs, easing:"cubic-bezier(.25,.7,.35,1)", fill:"forwards"});
-      runDist(fromM, toM, segMs, null);
-      var advanced = false;
-      function advance(){
-        if(advanced || token !== passAnimToken) return;
-        advanced = true;
-        ball.style.transform = "translate(" + toX + "px,0px) rotate(" + ((i + 1) * 240) + "deg)";
-        markPlayer(i + 1, "receiving");
-        setTimeout(function(){ runSegment(i + 1); }, 110);
-      }
-      if(anim && anim.finished && anim.finished.then) anim.finished.then(advance, advance);
-      else setTimeout(advance, segMs);
-    }
-    function runShot(){
-      if(token !== passAnimToken) return;
-      markPlayer(playerCount - 1, "kicking");
-      var fromX = passEndX;
-      var anim = ball.animate([
-        {transform:"translate(" + fromX + "px,0px) rotate(" + (passes * 240) + "deg)", offset:0},
-        {transform:"translate(" + Math.round((fromX + finalX)/2) + "px,-30px) rotate(" + (passes * 240 + 220) + "deg)", offset:0.55},
-        {transform:"translate(" + finalX + "px,-16px) rotate(" + (passes * 240 + 420) + "deg)", offset:1}
-      ], {duration:500, easing:"cubic-bezier(.22,.8,.36,1)", fill:"forwards"});
-      runDist(Math.round(meters * 0.84), meters, 500, null);
-      var doneShot = false;
-      function sd(){
-        if(doneShot || token !== passAnimToken) return;
-        doneShot = true;
-        ball.style.transform = "translate(" + finalX + "px,-16px) rotate(" + (passes * 240 + 420) + "deg)";
-        finishMove();
-      }
-      if(anim && anim.finished && anim.finished.then) anim.finished.then(sd, sd);
-      else setTimeout(sd, 500);
-    }
-    runSegment(0);
+    /* A beat for the verdict to land before the move starts;
+       Replay (forcePlay) goes immediately. */
+    if(forcePlay) start();
+    else setTimeout(start, 160);
+  }
+  ensureKickSources(function(){
+    if(token !== passAnimToken) return;
+    begin();
   });
 }
 function rankFor(score){
@@ -5291,6 +5752,7 @@ function rankFor(score){
   return ["Still on the Kickoff Spot","Zero metres. Even Igaguri is looking down on this run. Run it back."];
 }
 function endDive(){
+  stopKick();
   showScreen("end");
   if(!state.counted){ state.counted = true; recordRun(); }
   var pb = $("pbCallout"); if(pb) pb.classList.toggle("hidden", !lastRunNewBest);
@@ -5328,13 +5790,13 @@ function endDive(){
   var longestKick = state.results.reduce(function(m,res){ return Math.max(m, kickMetersForPts(res.pts)); }, 0);
   var totalPasses = state.results.reduce(function(s,res){ return s + passesFor(res.pts, res.ans ? res.ans.tier : null); }, 0);
   var fk = $("finalKick");
-  if(fk) fk.innerHTML = "Total passing distance: <b>"+totalKick+"m</b> · Total passes: <b>"+totalPasses+"</b> · Longest move: <b>"+longestKick+"m</b>"+(longestKick>=120 ? " — six passes and a full-pitch goal!" : longestKick>=102 ? " — a five-pass World Class move!" : "");
+  if(fk) fk.innerHTML = "Total passing distance: <b>"+totalKick+"m</b> · Total passes: <b>"+totalPasses+"</b> · Longest move: <b>"+longestKick+"m</b>"+(longestKick>=120 ? " — the full move, glowing eyes and all!" : longestKick>=102 ? " — a World Class move with the control!" : "");
   var html = "";
   state.results.forEach(function(res,i){
     var rarest = res.prompt.answers.filter(function(a){return a.tier==="egoist";})[0];
     html += "<div class='brow'><div class='n'>"+(i+1)+"</div><div class='q'>"+res.prompt.q+
       "<small>"+(res.ans ? iconSVG(res.ans.tier,20)+" You: "+res.ans.name+" — "+TIERS[res.ans.tier].name : (res.timedOut?"Timed out — no answer":"You: “"+esc(res.raw||"—")+"” — not on the board"))+
-      (rarest ? " · Rarest: "+rarest.name+" (100)" : "")+" · "+kickMetersForPts(res.pts)+"m move · "+passesFor(res.pts, res.ans ? res.ans.tier : null)+" pass"+(passesFor(res.pts, res.ans ? res.ans.tier : null)===1?"":"es")+"</small></div>"+
+      (rarest ? " · Rarest: "+rarest.name+" (100)" : "")+" · "+kickMetersForPts(res.pts)+"m move · "+passesFor(res.pts, res.ans ? res.ans.tier : null)+" pass"+(passesFor(res.pts, res.ans ? res.ans.tier : null)===1?"":"es")+(res.ans && res.ans.tier==="deep" ? " + control" : res.ans && res.ans.tier==="egoist" ? " + full move" : "")+"</small></div>"+
       "<div class='sc' style='color:"+(res.ans?TIERS[res.ans.tier].color:"var(--bad)")+"'>"+res.pts+" pts</div></div>";
   });
   $("breakdown").innerHTML = html;
@@ -5601,8 +6063,10 @@ function authSyncAfterRun(mode, score, dateKey){
    score is saved first — one row per player per day, so replays,
    result views and signing in after a guest finish can never double
    count. Guests are never inserted: they see where their score would
-   land against today's counted players, with a sign-in note. Any
-   failure, or a day with 0–1 counted players, degrades to a plain
+   land against today's counted players, with a sign-in note. The
+   curve shows from the very first counted player (a narrow bump at
+   their band, no invented percentage); with nobody counted yet it is
+   a dashed empty placeholder. Any failure degrades to a plain
    message instead of a made-up percentage, and never blocks the game. */
 var dailyCompareState = { key:null, dateKey:null, score:0, status:"idle", html:"", request:0 };
 var dailyCompareCounted = {}; /* "date|score" counted this session, so signing out keeps the honest math */
@@ -5637,19 +6101,25 @@ function dailyCompareNoteHTML(note){
    the counted data smoothed — never an invented bell. The marker sits
    exactly at the player's score, with its dot on the curve. Axis and YOU
    labels are HTML under the SVG so they stay readable at phone width. */
-function dailyCompareCurveHTML(row, score, total, betterPct){
-  var intervals = [[0,200],[200,400],[400,550],[550,700]];
+function dailyCompareCurveHTML(row, score, total, betterPct, counted){
   var sources = [];
-  intervals.forEach(function(iv, i){
-    var count = authInt(row[DAILY_BANDS[i].key]);
-    if(count <= 0) return;
-    var n = Math.round((iv[1] - iv[0]) / 25);
-    for(var j=0;j<n;j++) sources.push({ x: iv[0] + (j + 0.5) * (iv[1] - iv[0]) / n, w: count / n });
-  });
-  var perfect = authInt(row[DAILY_BANDS[4].key]);
-  if(perfect > 0) sources.push({ x:700, w:perfect });
+  if(total === 1 && counted){
+    /* The one counted score is the player's own, so its exact place is
+       known: a narrow bump right at the YOU marker. */
+    sources.push({ x:score, w:1 });
+  } else {
+    var intervals = [[0,200],[200,400],[400,550],[550,700]];
+    intervals.forEach(function(iv, i){
+      var count = authInt(row[DAILY_BANDS[i].key]);
+      if(count <= 0) return;
+      var n = Math.round((iv[1] - iv[0]) / 25);
+      for(var j=0;j<n;j++) sources.push({ x: iv[0] + (j + 0.5) * (iv[1] - iv[0]) / n, w: count / n });
+    });
+    var perfect = authInt(row[DAILY_BANDS[4].key]);
+    if(perfect > 0) sources.push({ x:700, w:perfect });
+  }
   if(!sources.length) return "";
-  var sigma = 62;
+  var sigma = total <= 1 ? 42 : 62;
   function density(x){
     var d = 0;
     for(var i=0;i<sources.length;i++){
@@ -5680,7 +6150,9 @@ function dailyCompareCurveHTML(row, score, total, betterPct){
   var mx = px(score), my = py(density(score));
   var youPct = (mx / 720 * 100).toFixed(2);
   var label = "Curve of today&rsquo;s counted scores from 0 to 700. Your score, " + score +
-    " points, is marked YOU. Better than " + betterPct + "% of today&rsquo;s " + total.toLocaleString() + " Egoists.";
+    " points, is marked YOU. " + (betterPct == null
+      ? (total === 1 ? "Only 1 Egoist counted so far today." : total.toLocaleString() + " Egoists counted today.")
+      : "Better than " + betterPct + "% of today&rsquo;s " + total.toLocaleString() + " Egoists.");
   return "<div class='dc-curve' role='img' aria-label='" + label + "'>" +
     "<svg viewBox='0 0 720 238' aria-hidden='true' focusable='false'>" + grid +
     "<path d='" + area + "' fill='rgba(53,211,255,.26)'/>" +
@@ -5690,6 +6162,40 @@ function dailyCompareCurveHTML(row, score, total, betterPct){
     "<circle cx='" + mx.toFixed(1) + "' cy='" + my.toFixed(1) + "' r='13' fill='rgba(255,210,63,.22)'/>" +
     "<circle data-dc-dot cx='" + mx.toFixed(1) + "' cy='" + my.toFixed(1) + "' r='7.5' fill='#ffd23f' stroke='#06122a' stroke-width='3'/>" +
     "</svg>" +
+    "<div class='dc-you-row' aria-hidden='true'><span style='left:max(24px,min(calc(100% - 24px)," + youPct + "%))'>YOU</span></div>" +
+    "<div class='dc-axis' aria-hidden='true'>" + ticks + "</div></div>";
+}
+/* Dashed curve-shaped placeholder for a day with nobody counted yet:
+   clearly an empty outline (no fill, no data), YOU marker on the axis
+   at the player's score, so the curve's home is visible from the
+   first finish instead of appearing out of nowhere later. */
+function dailyCompareEmptyCurveHTML(score){
+  var left = 34, right = 686, top = 26, base = 224;
+  function px(v){ return left + (v / 700) * (right - left); }
+  var line = "", x;
+  for(x=0;x<=700;x+=10){
+    var z = (x - 350) / 115;
+    var y = base - Math.exp(-0.5 * z * z) * (base - top);
+    line += (x === 0 ? "M" : "L") + px(x).toFixed(1) + "," + y.toFixed(1);
+  }
+  var grid = "", ticks = "", i;
+  for(i=0;i<=7;i++){
+    var tx = px(i * 100), pct = (tx / 720 * 100).toFixed(2);
+    if(i > 0 && i < 7) grid += "<line x1='" + tx.toFixed(1) + "' y1='" + top + "' x2='" + tx.toFixed(1) + "' y2='" + base + "' stroke='rgba(122,172,255,.10)' stroke-width='1' stroke-dasharray='3 6'/>";
+    grid += "<line x1='" + tx.toFixed(1) + "' y1='" + base + "' x2='" + tx.toFixed(1) + "' y2='" + (base + 7) + "' stroke='rgba(169,190,221,.55)' stroke-width='2'/>";
+    ticks += "<span style='left:" + pct + "%'>" + (i * 100) + "</span>";
+  }
+  var mx = px(score), youPct = (mx / 720 * 100).toFixed(2);
+  var label = "No Egoists counted yet today, so there is no curve yet. Your score, " + score +
+    " points, is marked YOU on the axis from 0 to 700.";
+  return "<div class='dc-curve dc-curve-empty' role='img' aria-label='" + label + "'>" +
+    "<svg viewBox='0 0 720 238' aria-hidden='true' focusable='false'>" + grid +
+    "<path d='" + line + "' fill='none' stroke='rgba(122,172,255,.45)' stroke-width='3' stroke-dasharray='7 8' stroke-linejoin='round' stroke-linecap='round'/>" +
+    "<line x1='" + left + "' y1='" + base + "' x2='" + right + "' y2='" + base + "' stroke='rgba(169,190,221,.55)' stroke-width='2'/>" +
+    "<line data-dc-marker x1='" + mx.toFixed(1) + "' y1='" + (base - 34) + "' x2='" + mx.toFixed(1) + "' y2='" + base + "' stroke='#ffd23f' stroke-width='3.5'/>" +
+    "<circle data-dc-dot cx='" + mx.toFixed(1) + "' cy='" + base + "' r='7.5' fill='#ffd23f' stroke='#06122a' stroke-width='3'/>" +
+    "</svg>" +
+    "<div class='dc-empty-label' aria-hidden='true'>NO SCORES COUNTED YET</div>" +
     "<div class='dc-you-row' aria-hidden='true'><span style='left:max(24px,min(calc(100% - 24px)," + youPct + "%))'>YOU</span></div>" +
     "<div class='dc-axis' aria-hidden='true'>" + ticks + "</div></div>";
 }
@@ -5703,17 +6209,26 @@ function dailyCompareHTML(row, score, counted, note){
   var above = authInt(row && row.players_above);
   var html = "<p class='dc-kicker'>Today&rsquo;s Egoists</p>";
   if(total === 0){
-    html += "<p class='dc-headline'>You&rsquo;re the first Egoist to finish today</p>" +
-      "<p class='dc-sub'>Your <b>" + score + " pts</b> is in before anyone else is counted, so there&rsquo;s no percentage to beat yet. Check back later to see where you land.</p>";
+    html += dailyCompareEmptyCurveHTML(score) +
+      "<p class='dc-headline dc-better'>You&rsquo;re the first Egoist to finish today</p>" +
+      "<p class='dc-sub'>Your <b>" + score + " pts</b> is in before anyone else is counted, so the curve is still empty and there&rsquo;s no percentage to beat yet. Check back later to see where you land.</p>";
     return html + dailyCompareNoteHTML(note);
   }
   var showCurve = false;
-  if(total === 1 && counted){
-    html += "<p class='dc-headline'>You&rsquo;re the first Egoist counted today</p>" +
-      "<p class='dc-sub'>Your <b>" + score + " pts</b> opens today&rsquo;s table &mdash; <b>1 Egoist</b> counted so far. Check back as more Egoists finish to see your top %.</p>";
-  } else if(total === 1){
-    html += "<p class='dc-headline'>1 Egoist counted so far today</p>" +
-      "<p class='dc-sub'>Your <b>" + score + " pts</b> is measured against the one signed-in Egoist counted so far &mdash; too early for a meaningful top %.</p>";
+  if(total === 1){
+    /* Show the curve from the first counted player: a narrow bump at
+       their band with the YOU marker, and an honest headline instead
+       of a better-than percentage against one person. */
+    var curve1 = dailyCompareCurveHTML(row, score, total, null, counted);
+    showCurve = !!curve1;
+    html += curve1;
+    if(counted){
+      html += "<p class='dc-headline dc-better'>You&rsquo;re the only Egoist counted today</p>" +
+        "<p class='dc-sub'>Your <b>" + score + " pts</b> is the whole curve so far &mdash; <b>1 Egoist</b> counted. As more Egoists finish today, the curve fills in around you and your top % appears.</p>";
+    } else {
+      html += "<p class='dc-headline dc-better'>1 Egoist counted so far today</p>" +
+        "<p class='dc-sub'>The bump is the one signed-in Egoist counted so far, and your <b>" + score + " pts</b> is marked against it &mdash; too early for a meaningful top %.</p>";
+    }
   } else {
     var topPct;
     if(counted){
@@ -5724,7 +6239,7 @@ function dailyCompareHTML(row, score, counted, note){
     }
     topPct = Math.max(0, Math.min(100, topPct));
     var betterPct = Math.max(0, Math.min(99, Math.floor(100 - topPct)));
-    var curve = dailyCompareCurveHTML(row, score, total, betterPct);
+    var curve = dailyCompareCurveHTML(row, score, total, betterPct, counted);
     showCurve = !!curve;
     html += curve +
       "<p class='dc-headline dc-better'>Better than <span class='dc-pct'>" + betterPct + "%</span> of today&rsquo;s Egoists</p>" +
@@ -7252,7 +7767,7 @@ tgBind();
   var lg = "";
   TIER_ORDER.forEach(function(tk){
     var t = TIERS[tk];
-    lg += "<div class='tier-chip'><div class='t'>"+iconSVG(tk,30)+t.name+"</div><div class='p'>"+t.pts+" pts · +"+(t.pts*10)+"m deep · "+passesFor(t.pts,tk)+" pass"+(passesFor(t.pts,tk)===1?"":"es")+(tk==="egoist"?" + shot":"")+" · "+kickMetersForPts(t.pts)+"m move · "+t.blurb+"</div></div>";
+    lg += "<div class='tier-chip'><div class='t'>"+iconSVG(tk,30)+t.name+"</div><div class='p'>"+t.pts+" pts · +"+(t.pts*10)+"m deep · "+(tk==="egoist" ? "full move" : passesFor(t.pts,tk)+" pass"+(passesFor(t.pts,tk)===1?"":"es")+(tk==="deep"?" + control":""))+" · "+kickMetersForPts(t.pts)+"m move · "+t.blurb+"</div></div>";
   });
   $("tierLegend").innerHTML = lg;
   function initialsFor(n){ var p = n.split(" "); if(p.length > 1) return (p[0].charAt(0) + p[p.length-1].charAt(0)).toUpperCase(); return n.substring(0,2).toUpperCase(); }
@@ -7281,6 +7796,11 @@ tgBind();
   refreshDailyUI();
   renderStats();
   authInit();
+  /* On home-screen idle, resolve where the passing clips live —
+     direct files here, base64 text chunks on GitHub Pages — decode
+     if needed and buffer both clips, so the first reveal is instant.
+     Starting a prompt first warms them immediately instead. */
+  scheduleKickPreload();
   $("answerInput").addEventListener("input", validateAnswer);
   $("answerInput").addEventListener("keyup", validateAnswer);
   $("answerInput").addEventListener("change", validateAnswer);
