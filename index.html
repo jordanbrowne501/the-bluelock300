@@ -248,7 +248,7 @@
   .kick-video-wrap #kickVideo{z-index:1}
   /* Match frame: the scoring clip's first frame (Isagi 11 left,
      ball at his feet, red-kit goalkeeper 1 in the goal frame-right).
-     The passing clip hands over on its 7.85s wide control frame —
+     The passing clip hands over on its 7.65s wide control frame —
      same goal frame-right — so the last-prompt goal cuts on
      matching framing and direction. */
   .kick-video-wrap .kick-match{z-index:2;opacity:0;transition:opacity .16s ease;pointer-events:none}
@@ -825,7 +825,7 @@
       <div class="rule"><b>7 open-ended prompts</b><p>Each run deals 7 prompts from a pool of 106 boards across the whole manga &mdash; First Selection to the U-20 World Cup. No multiple choice. You type the answer.</p></div>
       <div class="rule"><b>25 seconds per prompt</b><p>The clock starts the second the prompt lands. Confirm stays locked until what you type matches a valid answer for that prompt &mdash; a misspelling can&rsquo;t be locked in, and the clock keeps running while you fix it. Run it down and that prompt scores zero &mdash; the match moves on without you.</p></div>
       <div class="rule"><b>Rarer = further — and more passes</b><p>Every prompt has a board of valid answers ranked by rarity. The obvious pick is one short pass that barely moves you up the pitch. The one nobody thinks of unlocks the full four-pass move, control and all.</p></div>
-      <div class="rule"><b>Watch the passing move build</b><p>After each answer, Isagi, Bachira, Chigiri and Rin string the move together and it stops where your answer earned: Tap-In is 1 pass (12m), Squad Player 2 passes (18m), Star Striker 3 passes (36m), Newgen XI all 4 passes (72m), World Class 4 passes plus Isagi&rsquo;s control (102m), and Egoist the full move right through the glowing-eyes close-up (120m). Wrong answers manage 0 passes &mdash; the move never starts. On the last prompt, however many passes you earned, Isagi shoots and scores at the end of the move.</p></div>
+      <div class="rule"><b>Watch the passing move build</b><p>After each answer, Isagi, Bachira, Chigiri and Kunigami string the move together and it stops where your answer earned: Tap-In is 1 pass (12m), Squad Player 2 passes (18m), Star Striker 3 passes (36m), Newgen XI all 4 passes (72m), World Class 4 passes plus Isagi&rsquo;s control (102m), and Egoist the full move right through Isagi&rsquo;s Metavision awakening (120m). Wrong answers manage 0 passes &mdash; the move never starts. On the last prompt, however many passes you earned, Isagi shoots and scores at the end of the move.</p></div>
       <div class="rule"><b>Depth = points &times; 10m</b><p>Bank 700 points for a perfect run and you hit 7,000m &mdash; the far goal line. Wrong or unlisted answers score 0 &mdash; spelling gets a little forgiveness, guesses don't.</p></div>
     </div>
 
@@ -908,7 +908,7 @@
               <img class="kick-poster" id="kickPoster" width="1280" height="720" alt="" aria-hidden="true" />
               <video id="kickVideo" width="1280" height="720"
                      muted playsinline preload="metadata" disablepictureinpicture
-                     aria-label="Isagi, Bachira, Chigiri and Rin passing the ball up the pitch. Playback stops after the number of passes your answer earned."></video>
+                     aria-label="Isagi, Bachira, Chigiri and Kunigami passing the ball up the pitch, ending with Isagi's Metavision awakening. Playback stops after the number of passes your answer earned."></video>
               <img class="kick-match" id="kickMatch" width="1280" height="720" alt="" aria-hidden="true" />
               <video id="kickScoreVideo" width="1280" height="720" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" aria-label="Isagi turns toward the goal frame-right, shoots and scores"></video>
               <div class="pass-counter" id="passCounter" aria-hidden="true">PASSES <b>0 / 0</b></div>
@@ -5106,16 +5106,19 @@ function submitAnswer(timedOut){
   $("btnNext").focus();
 }
 /* ---------- passing move clip ----------
-   One 10s clip (Isagi -> Bachira -> Chigiri -> Rin -> Isagi), chopped
-   by answer tier: playback freezes on the receiver in control after
-   the number of passes the answer earned. Timestamps measured
-   frame-by-frame from the clip, not equal splits:
-     pass 1 Isagi 11 -> Bachira 8 controlled 1.90s (freeze 2.05s)
-     pass 2 Bachira 8 -> Chigiri 4           3.85s (freeze 4.00s)
-     pass 3 Chigiri 4 -> Rin 10              5.95s (freeze 6.10s)
-     pass 4 Rin 10 -> Isagi 11 control       7.45s (freeze 7.60s)
-     Isagi wide control, goal frame-right    7.85s (World Class 8.05s)
-     glowing-eyes close-up 8.25s -> ends     9.96s
+   One 12s clip (Isagi -> Bachira -> Chigiri -> Kunigami -> Isagi),
+   chopped by answer tier: playback freezes on the receiver in
+   control after the number of passes the answer earned.
+   Timestamps measured frame-by-frame from the clip, not equal
+   splits:
+     pass 1 Isagi 11 -> Bachira 8 controlled 1.60s (freeze 1.80s)
+     pass 2 Bachira 8 -> Chigiri 4           4.00s (freeze 4.20s)
+     pass 3 Chigiri 4 -> Kunigami 9          6.30s (freeze 6.50s)
+     pass 4 Kunigami 9 -> Isagi 11 control   7.45s (freeze 7.65s)
+     Isagi wide control, goal frame-right    7.65s (World Class 8.05s)
+     Metavision awakening close-up 8.20s -> ends 11.96s: the web
+     draws into his eyes, hatching spreads, his cheek dissolves
+     into puzzle pieces — one direction, no flicker, no loop.
    So Tap-In 1 pass, Squad Player 2, Star Striker 3, Newgen XI all 4,
    World Class 4 + control, Egoist the full clip. A miss never starts.
    Points and metres are unchanged (pts x 1.2m).
@@ -5126,12 +5129,12 @@ function submitAnswer(timedOut){
    no passes and no goal.
    Prompts 1-6 never play it. Continuity: the continuation starts
    with Isagi 11 left, ball at his feet, goalkeeper 1 in the goal
-   frame-right; the passing clip hands over on its 7.85s wide
+   frame-right; the passing clip hands over on its 7.65s wide
    control frame with that same goal frame-right, and he turns and
    shoots toward it, so the transition happens on that frame
    (see SCORE_MATCH_T) with a 160ms crossfade. If the scoring clip
    fails to load, the fallback ending plays Isagi's control and
-   glowing-eyes close-up (7.45s -> 9.96s) instead. */
+   Metavision close-up (7.45s -> 11.96s) instead. */
 function kickMetersForPts(pts){ if(!pts) return 2; return Math.round(pts*1.2); }
 var PASS_COUNTS = {plankton:1, clever:2, rare:3, schooler:4, deep:4, egoist:4};
 function passesFor(pts, tierKey){
@@ -5139,15 +5142,15 @@ function passesFor(pts, tierKey){
   if(tierKey && PASS_COUNTS[tierKey]) return PASS_COUNTS[tierKey];
   if(pts>=60) return 4; if(pts>=30) return 3; if(pts>=15) return 2; return 1;
 }
-var CLIP_PASS_MARKS = [1.90, 3.85, 5.95, 7.45];
-var CLIP_END = {plankton:2.05, clever:4.00, rare:6.10, schooler:7.60, deep:8.05, egoist:9.96};
-var CLIP_DURATION = 10;
-var SCORE_PLACEHOLDER_START = 7.45, SCORE_PLACEHOLDER_END = 9.96;
+var CLIP_PASS_MARKS = [1.60, 4.00, 6.30, 7.45];
+var CLIP_END = {plankton:1.80, clever:4.20, rare:6.50, schooler:7.65, deep:8.05, egoist:11.96};
+var CLIP_DURATION = 12;
+var SCORE_PLACEHOLDER_START = 7.45, SCORE_PLACEHOLDER_END = 11.96;
 /* The clips ship as separate files, never inlined into this page:
    passing-move.mp4 (1280x720, 3.4MB) and scoring-move.mp4
    (1280x720, 2.7MB) at native resolution, never downscaled, so
    the jersey numbers stay sharp: Isagi 11, Bachira 8, Chigiri 4,
-   Rin 10, and the red-kit goalkeeper 1 in the frame-right goal
+   Kunigami 9, and the red-kit goalkeeper 1 in the frame-right goal
    who dives full-stretch and is beaten top corner.
    passing-poster.jpg and scoring-poster.jpg are the two clips'
    first frames at 1280x720.
@@ -5184,7 +5187,7 @@ var KICK_CHUNKS = {
    scoring clip's opening framing. The last-prompt transition
    happens on this frame so he turns and shoots toward that same
    goal — direction and framing match across the cut. */
-var SCORE_MATCH_T = 7.85;
+var SCORE_MATCH_T = 7.65;
 var KICK_ASSET_DIR = "assets" + "/";
 var kickBase = null;        /* "" (beside the page) or KICK_ASSET_DIR */
 var kickMode = null;        /* "direct" | "chunk" | "fallback" */
@@ -5413,12 +5416,12 @@ function playKick(pts, tierKey, forcePlay, isLast){
   var isControl = !!(pts && tierKey === "deep");
   var wantsGoal = !!(pts && isLast); /* miss on the last prompt: no goal */
   /* Last prompt, non-Egoist: the passing segment hands over on the
-     7.85s wide control frame. Tiers that already reach Isagi
-     (Newgen XI 7.60s, World Class 8.05s) play to that frame;
+     7.65s wide control frame. Tiers that already reach Isagi
+     (Newgen XI 7.65s, World Class 8.05s) play to that frame;
      lower tiers freeze on their earned pass, then crossfade
      through the matching control frame into the scoring clip, so
      the goal is always the one frame-right behind him. Egoist
-     keeps the full clip and glowing-eyes close-up, then cuts to
+     keeps the full clip and Metavision close-up, then cuts to
      the wide scoring shot as a deliberate beat. */
   var passTarget = (wantsGoal && !isFull && end >= CLIP_PASS_MARKS[3]) ? SCORE_MATCH_T : end;
   kickState = {pts:pts, tierKey:tierKey, isLast:!!isLast};
@@ -5427,10 +5430,10 @@ function playKick(pts, tierKey, forcePlay, isLast){
   var caps = {
     plankton:"<b>1 pass · 12m.</b> Isagi finds Bachira and the move stops there — correct, but everyone names that one. Go rarer to unlock more passes.",
     clever:"<b>2 passes · 18m.</b> Isagi to Bachira to Chigiri, then it freezes. Past the first thought, but the move is still building.",
-    rare:"<b>3 passes · 36m.</b> Chigiri feeds Rin and the move is driving up the pitch now — one more pass was there for a rarer answer.",
-    schooler:"<b>4 passes · 72m.</b> Rin slides it back to Isagi: all four passes, a move most players never build because most players never name that answer.",
-    deep:"<b>4 passes + control · 102m.</b> Isagi takes Rin&rsquo;s pass in stride and looks up at goal. Only an Egoist answer unlocks what happens next.",
-    egoist:"<b>Full move · 120m.</b> Four passes, the control, and Isagi&rsquo;s glowing-eyes close-up — the whole clip, because almost nobody pulls that answer."
+    rare:"<b>3 passes · 36m.</b> Chigiri feeds Kunigami and the move is driving up the pitch now — one more pass was there for a rarer answer.",
+    schooler:"<b>4 passes · 72m.</b> Kunigami slides it back to Isagi: all four passes, a move most players never build because most players never name that answer.",
+    deep:"<b>4 passes + control · 102m.</b> Isagi takes Kunigami&rsquo;s pass in stride and looks up at goal. Only an Egoist answer unlocks what happens next.",
+    egoist:"<b>Full move · 120m.</b> Four passes, the control, and Isagi&rsquo;s Metavision awakening — the whole clip, because almost nobody pulls that answer."
   };
   labelEl.textContent = pts ? (labels[tierKey] || "Team move") : "No passes — move never starts";
   if(cap){
@@ -5617,7 +5620,7 @@ function playKick(pts, tierKey, forcePlay, isLast){
     if(token !== passAnimToken || scoreSettled) return;
     scoreSettled = true;
     /* Scoring clip unavailable: the passing clip's own control and
-       glowing-eyes close-up finish the move instead. The frozen
+       Metavision close-up finish the move instead. The frozen
        passing frame stays up until the seek lands, so even this
        fallback never flashes black. */
     if(scoreVideo){
@@ -5664,7 +5667,7 @@ function playKick(pts, tierKey, forcePlay, isLast){
     scoreVideo.onerror = startScorePlaceholder;
     if(!video.paused) video.pause();
     /* Continuity: the scoring clip opens on the same wide framing
-       as the passing clip's 7.85s control frame. Tiers that froze
+       as the passing clip's 7.65s control frame. Tiers that froze
        earlier crossfade
        through that exact frame first (160ms), tiers already there
        — and the Egoist close-up — crossfade straight into the
@@ -5790,7 +5793,7 @@ function endDive(){
   var longestKick = state.results.reduce(function(m,res){ return Math.max(m, kickMetersForPts(res.pts)); }, 0);
   var totalPasses = state.results.reduce(function(s,res){ return s + passesFor(res.pts, res.ans ? res.ans.tier : null); }, 0);
   var fk = $("finalKick");
-  if(fk) fk.innerHTML = "Total passing distance: <b>"+totalKick+"m</b> · Total passes: <b>"+totalPasses+"</b> · Longest move: <b>"+longestKick+"m</b>"+(longestKick>=120 ? " — the full move, glowing eyes and all!" : longestKick>=102 ? " — a World Class move with the control!" : "");
+  if(fk) fk.innerHTML = "Total passing distance: <b>"+totalKick+"m</b> · Total passes: <b>"+totalPasses+"</b> · Longest move: <b>"+longestKick+"m</b>"+(longestKick>=120 ? " — the full move, Metavision and all!" : longestKick>=102 ? " — a World Class move with the control!" : "");
   var html = "";
   state.results.forEach(function(res,i){
     var rarest = res.prompt.answers.filter(function(a){return a.tier==="egoist";})[0];
