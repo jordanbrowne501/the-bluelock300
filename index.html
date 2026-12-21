@@ -5175,12 +5175,20 @@ var SCORE_PLACEHOLDER_START = 7.45, SCORE_PLACEHOLDER_END = 11.96;
    session. Any fetch/decode failure leaves the poster/gradient
    fallback in place with no console errors and no layout shift
    (the stage already reserves its 16:9 box). */
-var KICK_FILES = { pass:"passing-move.mp4", score:"scoring-move.mp4", poster:"passing-poster.jpg", scorePoster:"scoring-poster.jpg" };
+/* Cache-busting version on every clip/poster URL, direct and chunk
+   alike: the filenames did not change when the old Rin passing clip
+   was replaced by the Kunigami + Metavision clip, so browsers kept
+   serving the cached Rin chunks in Daily Dive. The ?v= query makes
+   each URL new, forcing a fresh fetch of the Kunigami clip (and the
+   scoring clip/posters, versioned the same way for consistency).
+   Bump this version whenever a clip or poster file is replaced
+   under the same name. */
+var KICK_FILES = { pass:"passing-move.mp4?v=kunigami-metavision-1", score:"scoring-move.mp4?v=kunigami-metavision-1", poster:"passing-poster.jpg?v=kunigami-metavision-1", scorePoster:"scoring-poster.jpg?v=kunigami-metavision-1" };
 var KICK_CHUNKS = {
-  pass:["passing-move.b64.part00","passing-move.b64.part01","passing-move.b64.part02","passing-move.b64.part03"],
-  score:["scoring-move.b64.part00","scoring-move.b64.part01","scoring-move.b64.part02"],
-  poster:["passing-poster.b64"],
-  scorePoster:["scoring-poster.b64"]
+  pass:["passing-move.b64.part00?v=kunigami-metavision-1","passing-move.b64.part01?v=kunigami-metavision-1","passing-move.b64.part02?v=kunigami-metavision-1","passing-move.b64.part03?v=kunigami-metavision-1"],
+  score:["scoring-move.b64.part00?v=kunigami-metavision-1","scoring-move.b64.part01?v=kunigami-metavision-1","scoring-move.b64.part02?v=kunigami-metavision-1"],
+  poster:["passing-poster.b64?v=kunigami-metavision-1"],
+  scorePoster:["scoring-poster.b64?v=kunigami-metavision-1"]
 };
 /* Wide control frame in the passing clip: Isagi 11 left-centre,
    ball at his feet, goal frame-right behind him — matching the
