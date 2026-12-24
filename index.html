@@ -279,11 +279,6 @@
   .kick-progress .kick-end-mark{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--gold);transform:translateX(-50%);box-shadow:0 0 8px rgba(255,210,63,.8)}
   .kick-caption{padding:13px 18px 15px;background:#05122c;color:#bfe8cc;font-size:14.5px;line-height:1.55;margin:0}
   .kick-caption b{color:#fff}
-  .kick-replay{margin-left:10px;min-height:36px;padding:7px 14px;font-family:var(--display);font-weight:700;font-style:italic;font-size:15px;letter-spacing:.05em;text-transform:uppercase;
-    color:var(--cyan);background:rgba(8,22,48,.7);border:1px solid rgba(53,211,255,.55);border-radius:999px;cursor:pointer;vertical-align:middle}
-  /* Replay keeps its slot in the caption while hidden, so the board
-     below never shifts when the button appears at the end of a move. */
-  #kickReplay.hidden{display:inline-block !important;visibility:hidden;pointer-events:none}
   .kick-legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
   .kick-legend span{font-size:13.5px;border:1px solid var(--line);border-radius:999px;background:rgba(8,22,48,.62);padding:6px 13px;color:var(--muted)}
   .kick-legend span b{color:var(--ink)}
@@ -915,7 +910,7 @@
               <img class="kick-poster" id="kickPoster" width="1280" height="720" alt="" aria-hidden="true" />
               <video id="kickVideo" width="1280" height="720"
                      muted playsinline preload="metadata" disablepictureinpicture
-                     aria-label="Isagi, Bachira, Chigiri and Kunigami passing the ball up the pitch, ending with Isagi's Metavision awakening. Playback stops after the number of passes your answer earned."></video>
+                     aria-label="Isagi, Bachira, Chigiri and Kunigami passing the ball up the pitch, ending with Isagi's Metavision awakening. Playback replays automatically after the number of passes your answer earned."></video>
               <img class="kick-match" id="kickMatch" width="1280" height="720" alt="" aria-hidden="true" />
               <video id="kickScoreVideo" width="1280" height="720" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" aria-label="Isagi turns toward the goal frame-right, shoots and scores"></video>
               <div class="pass-counter" id="passCounter" aria-hidden="true">PASSES <b>0 / 0</b></div>
@@ -923,7 +918,7 @@
               <button class="kick-play hidden" id="kickPlay" type="button">&#9654; Play the move</button>
             </div>
             <div class="kick-progress" aria-hidden="true"><i id="kickProgressFill"></i><span class="kick-end-mark" id="kickEndMark"></span></div>
-            <p class="kick-caption"><span id="kickCaption"><b>How it works:</b> rarer answer = more passes. Tap-In unlocks 1 pass &mdash; only an Egoist answer plays the full move.</span><button class="kick-replay hidden" id="kickReplay" type="button">Replay</button></p>
+            <p class="kick-caption"><span id="kickCaption"><b>How it works:</b> rarer answer = more passes. Tap-In unlocks 1 pass &mdash; only an Egoist answer plays the full move.</span></p>
           </div>
           <div class="factbox hidden" id="factBox"><b id="factTitle">★ Egoist — fun fact</b><p id="factTxt"></p></div>
           <h3 class="sec">The full board — every valid answer</h3>
@@ -5114,8 +5109,10 @@ function submitAnswer(timedOut){
 }
 /* ---------- passing move clip ----------
    One 12s clip (Isagi -> Bachira -> Chigiri -> Kunigami -> Isagi),
-   chopped by answer tier: playback freezes on the receiver in
-   control after the number of passes the answer earned.
+   chopped by answer tier: playback holds briefly on the receiver in
+   control after the number of passes the answer earned, then the
+   same segment replays automatically, looping until the player
+   moves to the next prompt (no replay button).
    Timestamps measured frame-by-frame from the clip, not equal
    splits:
      pass 1 Isagi 11 -> Bachira 8 controlled 1.60s (freeze 1.80s)
@@ -5125,7 +5122,7 @@ function submitAnswer(timedOut){
      Isagi wide control, goal frame-right    7.65s (World Class 8.05s)
      Metavision awakening close-up 8.20s -> ends 11.96s: the web
      draws into his eyes, hatching spreads, his cheek dissolves
-     into puzzle pieces — one direction, no flicker, no loop.
+     into puzzle pieces — one direction, no flicker.
    So Tap-In 1 pass, Squad Player 2, Star Striker 3, Newgen XI all 4,
    World Class 4 + control, Egoist the full clip. A miss never starts.
    Points and metres are unchanged (pts x 1.2m).
@@ -5178,7 +5175,7 @@ var SCORE_PLACEHOLDER_START = 7.45, SCORE_PLACEHOLDER_END = 11.96;
    points the videos at cached object URLs; posters become
    data:image/jpeg;base64 URLs. Direct files always win where they
    exist, so this artifact preview is unchanged. Blob URLs are
-   cached for Replay and later prompts and never revoked during the
+   cached for the automatic loop and later prompts and never revoked during the
    session. Any fetch/decode failure leaves the poster/gradient
    fallback in place with no console errors and no layout shift
    (the stage already reserves its 16:9 box). */
@@ -5374,10 +5371,12 @@ function clipEndFor(pts, tierKey){
   if(pts>=60) return CLIP_END.schooler; if(pts>=30) return CLIP_END.rare;
   if(pts>=15) return CLIP_END.clever; return CLIP_END.plankton;
 }
-var kickRaf = null, passAnimToken = 0, kickState = null, kickWarmed = false;
+var kickRaf = null, kickLoopTimer = null, passAnimToken = 0, kickState = null, kickWarmed = false;
 function stopKick(){
   passAnimToken++;
   if(kickRaf) cancelAnimationFrame(kickRaf);
+  /* Moving to the next prompt (or the results) ends the loop. */
+  if(kickLoopTimer){ clearTimeout(kickLoopTimer); kickLoopTimer = null; }
   var v = $("kickVideo"), sv = $("kickScoreVideo");
   if(v && !v.paused) v.pause();
   if(sv){
@@ -5414,7 +5413,9 @@ function scheduleKickPreload(){
   if(window.requestIdleCallback) window.requestIdleCallback(warmKickVideo, { timeout:2500 });
   else setTimeout(warmKickVideo, 1200);
 }
-function replayKick(){
+/* Manual start, used only by the Play button shown when motion is
+   reduced or autoplay was blocked; everyone else loops on its own. */
+function restartKick(){
   if(kickState) playKick(kickState.pts, kickState.tierKey, true, kickState.isLast);
 }
 function playKick(pts, tierKey, forcePlay, isLast){
@@ -5422,7 +5423,7 @@ function playKick(pts, tierKey, forcePlay, isLast){
       distEl = $("kickDist"), labelEl = $("kickLabel"), flag = $("kickFlag"), cap = $("kickCaption");
   var counterEl = $("passCounter"), countEl = $("passCount"),
       fillEl = $("kickProgressFill"), endMark = $("kickEndMark"),
-      playBtn = $("kickPlay"), replayBtn = $("kickReplay");
+      playBtn = $("kickPlay");
   if(!video || !wrap) return;
   var meters = kickMetersForPts(pts);
   var passes = passesFor(pts, tierKey);
@@ -5430,6 +5431,16 @@ function playKick(pts, tierKey, forcePlay, isLast){
   var isFull = !!(pts && tierKey === "egoist");
   var isControl = !!(pts && tierKey === "deep");
   var wantsGoal = !!(pts && isLast); /* miss on the last prompt: no goal */
+  /* The earned segment (plus the goal on the last prompt) replays on
+     its own until the next prompt — unless the player prefers
+     reduced motion, in which case nothing moves until they press
+     Play, and each press plays the move once, never a forced loop.
+     forcePlay is that explicit press (or a loop restart), so it
+     lifts the no-autoplay still but not the no-loop rule. */
+  var prefersReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var reduced = !forcePlay && prefersReduced;
+  var shouldLoop = !!pts && !prefersReduced;
+  if(kickLoopTimer){ clearTimeout(kickLoopTimer); kickLoopTimer = null; }
   /* Last prompt, non-Egoist: the passing segment hands over on the
      7.65s wide control frame. Tiers that already reach Isagi
      (Newgen XI 7.65s, World Class 8.05s) play to that frame;
@@ -5443,8 +5454,8 @@ function playKick(pts, tierKey, forcePlay, isLast){
   var labels = {plankton:"Tap-In — 1 pass", clever:"Squad Player — 2 passes", rare:"Star Striker — 3 passes",
     schooler:"Newgen XI — 4 passes", deep:"World Class — 4 passes + control", egoist:"EGOIST — full move!"};
   var caps = {
-    plankton:"<b>1 pass · 12m.</b> Isagi finds Bachira and the move stops there — correct, but everyone names that one. Go rarer to unlock more passes.",
-    clever:"<b>2 passes · 18m.</b> Isagi to Bachira to Chigiri, then it freezes. Past the first thought, but the move is still building.",
+    plankton:"<b>1 pass · 12m.</b> Isagi finds Bachira and the move loops back there — correct, but everyone names that one. Go rarer to unlock more passes.",
+    clever:"<b>2 passes · 18m.</b> Isagi to Bachira to Chigiri, then it loops. Past the first thought, but the move is still building.",
     rare:"<b>3 passes · 36m.</b> Chigiri feeds Kunigami and the move is driving up the pitch now — one more pass was there for a rarer answer.",
     schooler:"<b>4 passes · 72m.</b> Kunigami slides it back to Isagi: all four passes, a move most players never build because most players never name that answer.",
     deep:"<b>4 passes + control · 102m.</b> Isagi takes Kunigami&rsquo;s pass in stride and looks up at goal. Only an Egoist answer unlocks what happens next.",
@@ -5460,8 +5471,7 @@ function playKick(pts, tierKey, forcePlay, isLast){
   if(flag){ flag.textContent = wantsGoal ? "GOAL! · " + meters + "m" : (isFull ? "FULL MOVE · " + meters + "m" : (pts ? meters + "m" : "0 PASSES")); flag.classList.add("hidden-flag"); }
   if(endMark) endMark.style.left = (end / CLIP_DURATION * 100).toFixed(1) + "%";
   wrap.classList.remove("kick-flash");
-  if(playBtn){ playBtn.classList.add("hidden"); playBtn.onclick = replayKick; }
-  if(replayBtn){ replayBtn.classList.add("hidden"); replayBtn.onclick = replayKick; }
+  if(playBtn){ playBtn.classList.add("hidden"); playBtn.textContent = "\u25B6 Play the move"; playBtn.onclick = restartKick; }
   video.muted = true;
   if(scoreVideo){
     scoreVideo.muted = true;
@@ -5513,8 +5523,23 @@ function playKick(pts, tierKey, forcePlay, isLast){
     if(finalT != null && Math.abs(video.currentTime - finalT) > 0.09){ try{ video.currentTime = finalT; }catch(e){} }
     renderAt(finalT != null ? finalT : end, true);
     if(flag) flag.classList.remove("hidden-flag");
-    if(replayBtn && pts) replayBtn.classList.remove("hidden");
     if(pts >= 85 || wantsGoal){ wrap.classList.add("kick-flash"); setTimeout(function(){ wrap.classList.remove("kick-flash"); }, 750); }
+    if(shouldLoop){
+      /* Hold the end frame just long enough for the pass counter and
+         flag to land, then replay the whole earned sequence — tier
+         segment, plus the goal on the last prompt — from the top.
+         The token check (and stopKick clearing this timer) means
+         Next prompt / final depth stops the loop for good. */
+      if(kickLoopTimer) clearTimeout(kickLoopTimer);
+      kickLoopTimer = setTimeout(function(){
+        kickLoopTimer = null;
+        if(token === passAnimToken) playKick(pts, tierKey, true, isLast);
+      }, wantsGoal ? 800 : 500);
+    } else if(pts && prefersReduced && playBtn){
+      /* Reduced motion: no loop — offer one more manual play. */
+      playBtn.textContent = "\u25B6 Play it again";
+      playBtn.classList.remove("hidden");
+    }
   }
   function fallback(){
     if(token !== passAnimToken) return;
@@ -5526,7 +5551,6 @@ function playKick(pts, tierKey, forcePlay, isLast){
     renderAt(end, true);
     if(flag) flag.classList.remove("hidden-flag");
     if(playBtn) playBtn.classList.add("hidden");
-    if(replayBtn) replayBtn.classList.add("hidden");
   }
   /* If a direct clip turns out to be unavailable (poster answered
      but the mp4 did not), decode the base64 text chunks next; if
@@ -5570,14 +5594,13 @@ function playKick(pts, tierKey, forcePlay, isLast){
     retryOtherLayout();
   }
   video.onerror = onVideoError;
-  var reduced = !forcePlay && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* Counter starts clean the moment the verdict lands, even while
      the clip sources are still resolving. */
   if(pts) renderAt(0, false); else renderAt(end, true);
   /* Seek, then call back once the target frame is actually on
      screen (with a timeout so a slow buffer never stalls the
-     reveal). This is what keeps Replay and the next prompt from
-     flashing the previous move's end frame. */
+     reveal). This is what keeps each loop restart and the next
+     prompt from flashing the previous move's end frame. */
   function seekThen(v, t, cb){
     var called = false;
     function go(){ if(called) return; called = true; if(token === passAnimToken) cb(); }
@@ -5611,7 +5634,6 @@ function playKick(pts, tierKey, forcePlay, isLast){
     }
     renderAt(stillT, true);
     if(flag) flag.classList.remove("hidden-flag");
-    if(replayBtn) replayBtn.classList.add("hidden");
     if(playBtn && pts && reduced) playBtn.classList.remove("hidden");
   }
   function playFrom(v, onBlocked, onPlaying){
@@ -5734,7 +5756,7 @@ function playKick(pts, tierKey, forcePlay, isLast){
       if(token !== passAnimToken) return;
       /* Fade back to the poster (the clip's first frame) while
          seeking to zero, then fade the playing clip in over the
-         identical frame: Replay and repeat prompts start clean. */
+         identical frame: loop restarts and repeat prompts start clean. */
       video.classList.remove("kick-on");
       seekThen(video, 0, function(){
         playFrom(video);
@@ -5751,7 +5773,7 @@ function playKick(pts, tierKey, forcePlay, isLast){
       });
     }
     /* A beat for the verdict to land before the move starts;
-       Replay (forcePlay) goes immediately. */
+       a loop restart or manual play (forcePlay) goes immediately. */
     if(forcePlay) start();
     else setTimeout(start, 160);
   }
